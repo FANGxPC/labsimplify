@@ -8,15 +8,16 @@ LabSimplify is a planned, free, browser-based educational tool for turning a lab
 
 ## Planned first release
 
-- Open one PDF or image report in the browser.
+- Open the one-click fictional sample case or import a PDF/image report in the browser.
 - Extract text locally, then ask the user to verify every detected test, value, unit, and reference range before showing an explanation.
 - Explain a small set of common lab markers using a locally stored, source-linked glossary.
 - Show each confirmed value against the reference range printed on that report.
 - Highlight the body system associated with a confirmed marker in an interactive 3D atlas. This shows a test association, not a diagnosis or an organ condition.
-- Compare results over time only when the test, unit, and date can be matched safely.
-- Make a printable visit-preparation sheet with neutral questions for a healthcare professional.
+- Follow a result back to its exact source line on the uploaded report, with the matching page region highlighted when available.
+- Compare compatible reports with a plain “what changed” card showing dates, values, units, and arithmetic differences without calling a change better or worse.
+- Make a printable visit-preparation brief with confirmed values, their source pages, and neutral questions for a healthcare professional.
 
-The first version will focus on common blood-test panels. It will not interpret X-rays or MRIs, diagnose conditions, recommend treatment, or generate an overall health score. The body view will have a keyboard-accessible 2D list fallback and will not label an organ as diseased based on a lab result.
+The first version will focus on common blood-test panels. It will not interpret X-rays or MRIs, diagnose conditions, recommend treatment, or generate an overall health score. The body view will have a keyboard-accessible 2D list fallback and will not label an organ as diseased based on a lab result. A Hindi interface and glossary are a stretch goal, contingent on human review of the translations.
 
 ## Privacy and cost
 

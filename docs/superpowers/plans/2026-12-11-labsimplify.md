@@ -4,7 +4,7 @@
 
 **Goal:** Build a free, client-only app that turns common lab reports into user-confirmed results, source-linked plain-language guides, an interactive 3D body-system map, useful charts, and clinician-visit questions.
 
-**Architecture:** A React/TypeScript/Vite static application processes documents in the browser. PDF.js extracts text or renders image-only PDF pages; Tesseract.js OCRs images locally; a deterministic parser creates candidate rows; the user confirms them before the app classifies values against the ranges printed in the report. A reviewed marker-to-body-system catalog drives a Three.js body map; selecting a system filters results and opens its source-linked guide. Charts and a 2D accessible list provide equivalent data views.
+**Architecture:** A React/TypeScript/Vite static application processes documents in the browser. PDF.js extracts text or renders image-only PDF pages; Tesseract.js OCRs images locally; both retain word positions for source tracing. A deterministic parser creates candidate rows with source anchors; the user confirms them before the app classifies values against ranges printed in the report. A reviewed marker-to-body-system catalog drives a Three.js body map; selecting a system filters results, opens its source-linked guide, and lets the user follow each confirmed value back to its report row. Charts, exact “What changed” summaries for compatible reports, and a 2D accessible list complete the views.
 
 **Tech Stack:** React, TypeScript, Vite, Three.js, PDF.js, Tesseract.js, Recharts, Lucide React, Vitest, Testing Library, GitHub Pages.
 
@@ -35,13 +35,14 @@
 ## File Structure
 
 - src/app: app shell, routes or views, visual tokens, and global layout.
-- src/features/import: file selection, PDF text extraction, local OCR, and progress/error states.
-- src/features/report: report types, deterministic extraction, range status, user correction, and session state.
+- src/features/import: file selection, positioned PDF text extraction, local OCR, and progress/error states.
+- src/features/report: report types, deterministic extraction, source anchors and evidence panel, range status, user correction, and session state.
 - src/features/guides: authored marker explanations and source links.
 - src/features/visualizations: result summaries, range plots, and cautious trend charts.
 - src/features/body-map: the Three.js scene, test-to-system mappings, selection behavior, and accessible 2D fallback.
 - src/features/visit-prep: question templates and print layout.
-- src/data: synthetic sample report and English marker glossary.
+- src/data: synthetic sample report pack and English marker glossary.
+- public/demo: two fictional report PDFs, one with selectable text and one image-based to exercise the OCR path.
 - public/models: optimized, locally served 3D atlas assets only after license review.
 - docs/ASSET_CREDITS.md: per-asset attribution, source, and license.
 - src/test: shared test setup and synthetic fixtures.
@@ -68,7 +69,7 @@
 - The notice states that the app explains report wording and does not diagnose or recommend treatment.
 
 - [ ] Scaffold React + TypeScript + Vite and install only free/open-source dependencies: pdfjs-dist, tesseract.js, recharts, lucide-react, vitest, @testing-library/react, @testing-library/user-event, and jsdom.
-- [ ] Build a responsive upload-first shell with a sample-report entry point, visible privacy copy, clear typography, and keyboard-visible focus styles.
+- [ ] Build a responsive upload-first shell with a one-click fictional sample-case entry point, visible privacy copy, clear typography, and keyboard-visible focus styles.
 - [ ] Keep fonts and icons local or system-provided; do not add analytics or remote font requests.
 - [ ] Add a loading, empty, and file-error state before connecting document parsing.
 - [ ] Verify with npm run build and npm run dev; confirm the empty state has no console error and no API credential is needed.
@@ -82,10 +83,12 @@
 - Create: src/test/fixtures/reports.ts
 
 **Interfaces:**
-- LabResult includes id, canonicalKey, originalLabel, valueText, numericValue, unit, referenceLow, referenceHigh, reportFlag, sourceText, sourcePage, labName, confidence, and confirmed.
+- LabResult includes id, canonicalKey, originalLabel, valueText, numericValue, unit, referenceLow, referenceHigh, reportFlag, sourceText, optional sourceAnchor, labName, parserReviewState, and confirmed.
+- ParserReviewState is clear or needs-review; it describes extraction quality, not medical confidence.
 - ParsedReport includes id, fileName, reportDate, labName, results, and warnings.
 - getRangeStatus(result: LabResult): RangeStatus returns below, within, above, or needs-review. It uses only the result’s confirmed printed bounds.
-- PageText includes pageNumber, text, and source kind, where source kind is selectable-pdf-text or local-ocr.
+- PageText includes pageNumber, text, source kind, and positioned tokens; source kind is selectable-pdf-text or local-ocr.
+- SourceAnchor includes pageNumber, exact source quote, source kind, and an optional normalized page bounding box. Never fabricate a bounding box when token matching fails.
 
 - [ ] Write the failing tests getRangeStatus_returnsBelowJustUnderLowerBound, getRangeStatus_returnsWithinAtBothBounds, and getRangeStatus_returnsAboveJustOverUpperBound; assert the exact statuses below, within, and above.
 - [ ] Write the failing tests getRangeStatus_requiresConfirmation, getRangeStatus_marksMissingBoundsForReview, getRangeStatus_marksNonNumericValuesForReview, and getRangeStatus_marksUnsupportedComparatorsForReview; assert needs-review in every case.
@@ -100,14 +103,15 @@
 - Create: src/features/import/importWorker.ts
 - Create: src/features/import/importErrors.ts
 - Create: src/features/import/importWorker.test.ts
+- Create: src/features/import/pageTokens.ts
 - Create: public/ocr/README.md
 
 **Interfaces:**
-- extractPdf(file: File): Promise<PageText[]> extracts selectable text page by page and renders only pages with insufficient text for local OCR.
-- extractImage(file: File): Promise<OcrPage> calls one reusable Tesseract worker and returns recognized text plus confidence.
+- extractPdf(file: File): Promise<PageText[]> extracts selectable text page by page with text-item positions and renders only pages with insufficient text for local OCR.
+- extractImage(file: File): Promise<OcrPage> calls one reusable Tesseract worker and returns recognized text plus word bounding boxes; internal confidence helps decide which fields need review but is not presented as a medical confidence score.
 - ImportResult includes ordered pages, detected warnings, and the input file name; it never contains a remote URL.
 
-- [ ] Write the failing tests extractPdf_preservesPageOrder, extractPdf_ocrOnlyPagesWithoutSelectableText, extractImage_returnsTextAndConfidence, and importWorker_returnsLocalErrorsForUnsupportedFiles; assert ordered text, OCR only for scanned pages, confidence metadata, and a recoverable error with no remote upload.
+- [ ] Write the failing tests extractPdf_preservesPageOrderAndTextPositions, extractPdf_ocrOnlyPagesWithoutSelectableText, extractImage_returnsWordBounds, and importWorker_returnsLocalErrorsForUnsupportedFiles; assert ordered text, usable source coordinates, OCR only for scanned pages, and a recoverable error with no remote upload.
 - [ ] Bundle PDF.js worker files, Tesseract.js worker files, and English model data from their published packages; document versions and licenses in public/ocr/README.md.
 - [ ] Configure PDF.js to preserve page order and configure OCR progress without logging recognized text.
 - [ ] Enforce MAX_FILE_BYTES = 15 * 1024 * 1024 and MAX_PDF_PAGES = 15 with a clear local error and manual-entry fallback; do not silently skip pages.
@@ -120,19 +124,22 @@
 - Create: src/features/report/parseRows.test.ts
 - Create: src/features/report/ReviewReport.tsx
 - Create: src/features/report/ResultEditor.tsx
+- Create: src/features/report/ResultEvidencePanel.tsx
 - Create: src/features/report/reportSession.ts
 
 **Interfaces:**
 - parseRows(pages: PageText[], reportId: string): ParsedReport uses a versioned synonym catalog and deterministic row patterns.
 - ReviewReport accepts ParsedReport and onConfirm(report: ParsedReport): void.
-- Users can edit or remove a row, mark a row confirmed, enter a row manually, set the report date, and clear the session.
+- Users can edit or remove a row, mark a row confirmed, enter a row manually, set the report date, open the original source page, and clear the session.
 
-- [ ] Write the failing tests parseRows_readsValueUnitAndPrintedRange, parseRows_preservesOriginalSourceLine, parseRows_handlesDecimalAndFlag, and parseRows_marksAmbiguousOrMissingRangeForReview; assert the exact parsed fields and confidence/confirmation state for each synthetic fixture.
+- [ ] Write the failing tests parseRows_readsValueUnitAndPrintedRange, parseRows_preservesOriginalSourceLine, parseRows_handlesDecimalAndFlag, and parseRows_marksAmbiguousOrMissingRangeForReview; assert exact parsed fields and parserReviewState for each synthetic fixture.
 - [ ] Parse test labels using an explicit local synonym table; retain the exact raw source line next to each proposed extraction.
-- [ ] Assign confidence from recognizable row structure and OCR confidence; low-confidence fields remain visibly unconfirmed.
+- [ ] Attach a SourceAnchor by matching parsed row tokens to positioned PDF/OCR tokens; if matching fails, keep the exact quote and page number with no box coordinates.
+- [ ] Derive parser review state from recognizable row structure and OCR signal; low-confidence fields remain visibly unconfirmed and no numeric confidence percentage is shown to users.
+- [ ] Build “Where this came from” so selecting a result opens its source page, scrolls the matched row into view, and outlines only a verified source box. Keep the quoted line visible beside the page.
 - [ ] Implement an editable review table that requires every included row to be confirmed before enabling “Explain my results.”
 - [ ] Ensure React state owns the file and parsed text for the current session only; clear-session removes all document-derived state.
-- [ ] Write the failing interaction tests reviewReport_blocksUnconfirmedRows, resultEditor_changesOnlySelectedField, reviewReport_allowsManualEntry, and clearSession_removesFileAndParsedData; assert that only the corrected row changes and no results remain after clearing.
+- [ ] Write the failing interaction tests reviewReport_blocksUnconfirmedRows, resultEditor_changesOnlySelectedField, resultEvidence_opensMatchedSourceRow, resultEvidence_showsQuoteWhenBoundsUnavailable, reviewReport_allowsManualEntry, and clearSession_removesFileAndParsedData; assert source traceability, safe fallback, and removal of all report data after clearing.
 - [ ] Run parser and interaction tests; confirm corrections update only the intended field.
 
 ### Task 5: Add a small source-linked marker guide
@@ -165,6 +172,8 @@
 - Create: src/features/visualizations/TrendChart.tsx
 - Create: src/features/visualizations/buildTrendSeries.ts
 - Create: src/features/visualizations/buildTrendSeries.test.ts
+- Create: src/features/visualizations/buildChangeSummary.ts
+- Create: src/features/visualizations/buildChangeSummary.test.ts
 - Create: docs/ASSET_CREDITS.md
 - Create: public/models/body-atlas.glb only if selected source assets pass per-file license review
 
@@ -174,7 +183,8 @@
 - BodySystemList accepts the same BodySystemState[] and provides keyboard-accessible, screen-reader-readable equivalent navigation.
 - ResultsOverview accepts confirmed LabResult[] and shows counts for below, within, above, and needs-review.
 - ReferenceRangePlot accepts one confirmed numeric result with numeric low and high bounds; otherwise it renders a text-only status.
-- buildTrendSeries(reports: ParsedReport[], canonicalKey: string): TrendSeriesResult returns comparable points or a specific reason the comparison is unavailable.
+- buildTrendSeries(reports: ParsedReport[], canonicalKey: string): TrendSeriesResult returns dated, confirmed points or a specific reason the comparison is unavailable.
+- buildChangeSummary(reports: ParsedReport[], canonicalKey: string): ChangeSummaryResult returns exact values, two distinct report dates, unit, and later-minus-earlier numeric difference only when marker and unit match and both reports name the same lab; otherwise it returns a human-readable reason without a difference.
 
 - [ ] Write the failing tests bodySystemsForResults_usesOnlyConfirmedMappedMarkers, bodySystemsForResults_ignoresUnknownMarkers, and bodyMap_selectingSystemFiltersResults; assert that unconfirmed or unknown results never create a highlight.
 - [ ] Write the failing tests bodySystemList_matchesMapSelections, bodyMap_usesListFallbackWithoutWebGL, and bodyMap_respectsReducedMotion; assert equal navigation, a usable non-WebGL state, and no automatic motion when reduced motion is preferred.
@@ -182,8 +192,10 @@
 - [ ] Build the scene with user-controlled rotate/zoom, labeled system markers, and no automatic spinning. A selected or flagged system gets one focus highlight and a count of linked confirmed results; status remains textual and comes from the report’s range. Keep the visible caption: “Highlighted regions show systems associated with confirmed tests, not a diagnosis.”
 - [ ] Link supported confirmed markers to systems: hemoglobin, white blood cells, and platelets to blood; creatinine and eGFR to kidney function; ALT to liver; glucose and HbA1c to glucose regulation; cholesterol markers to circulation. Keep the explanation tied to each marker guide.
 - [ ] Write the failing tests buildTrendSeries_rejectsUnconfirmedResult, buildTrendSeries_rejectsDifferentTest, buildTrendSeries_rejectsDifferentUnit, buildTrendSeries_rejectsMissingDate, and buildTrendSeries_qualifiesDifferentOrUnknownLab; assert that incompatible points are excluded or carry the exact comparison warning.
+- [ ] Write the failing tests buildChangeSummary_requiresConfirmedRows, buildChangeSummary_requiresTwoDates, buildChangeSummary_requiresSameUnitAndSameKnownLab, buildChangeSummary_returnsAbsoluteDifference, and buildChangeSummary_reportsWhyItCannotCompare; assert exact arithmetic and no difference when comparability is uncertain.
 - [ ] Draw a range plot using the report’s actual printed bounds and exact value; always label the values and the report source.
 - [ ] Draw trend lines only for compatible confirmed results; show a visible comparison caution when laboratory identity or methods differ.
+- [ ] Add a “What changed” card with both dates, original values and units, the report-specific range status for each, and later-minus-earlier numeric difference when comparable; never use health-direction labels such as better, worse, improving, or declining.
 - [ ] Use labels and icons as well as color; support keyboard navigation, text alternatives, a readable data table for each chart, and the 2D body-system list.
 - [ ] Do not show a disease-risk label, severity ranking, organ diagnosis, or overall health score.
 - [ ] Run visualization tests with synthetic values and confirm charts do not drop out-of-range results or hide units.
@@ -194,18 +206,24 @@
 - Create: src/features/visit-prep/buildQuestions.ts
 - Create: src/features/visit-prep/buildQuestions.test.ts
 - Create: src/features/visit-prep/VisitPrep.tsx
+- Create: src/features/visit-prep/VisitBrief.tsx
 - Create: src/features/visit-prep/print.css
 - Create: src/data/sampleReports.ts
+- Create: public/demo/lab-report-visit-1.pdf
+- Create: public/demo/lab-report-visit-2-scan.pdf
 
 **Interfaces:**
 - buildQuestions(results: LabResult[]): VisitQuestion[] returns neutral templates based only on confirmed report flags.
-- VisitPrep accepts the confirmed report and renders original values, source-range statuses, guide links, and questions.
+- VisitPrep accepts confirmed reports and renders original values, source-range statuses, source-page references, compatible change details, guide links, and questions.
 
 - [ ] Write the failing tests buildQuestions_usesOnlyConfirmedRows, buildQuestions_returnsNeutralPrompts, and buildQuestions_returnsNoPromptForUnknownFlags; assert prompts cite the report status and contain no diagnosis or treatment instruction.
-- [ ] Add two clearly fictional, visibly watermarked sample reports with different dates and compatible test names/units, including synthetic high creatinine and ALT values plus in-range results, so the demo shows kidney- and liver-related systems and a cautious trend after confirmation. Label every sample value and reference interval as fictional demo data; they are not recommended thresholds.
+- [ ] Add two clearly fictional, visibly watermarked sample PDFs for the same invented lab: one selectable-text PDF and one image-based scan with different dates and compatible test names/units. Include synthetic high creatinine and ALT plus in-range results so the demo shows both local text extraction and OCR, the kidney/liver map, and cautious trends after confirmation. Label every sample value and reference interval as fictional demo data; they are not recommended thresholds.
+- [ ] Add a “Load sample case” action that opens both bundled PDFs and sends them through the normal local extraction and review flow; do not pre-confirm sample results behind the user’s back.
 - [ ] Add neutral prompts such as asking what a result means in context or whether follow-up testing is appropriate.
-- [ ] Add print styles so the user can choose the browser’s Save as PDF; do not upload or email the result.
+- [ ] Build a compact visit brief for selected confirmed rows with the original values, each report’s printed range/status, source-page references, optional compatible arithmetic differences, guide sources, and neutral questions.
+- [ ] Add print styles so the user can choose the browser’s Save as PDF; do not upload or email the result. Keep all user-entered notes session-only.
 - [ ] Run question-builder tests and verify the sample flow can be completed without a personal medical document.
+- [ ] Add a Hindi language toggle only if a fluent reviewer can approve all core interface strings and the supported marker glossary; otherwise leave the tested English experience intact.
 
 ### Task 8: Accessibility, privacy review, deployment, and submission materials
 
@@ -231,16 +249,17 @@
 - [ ] Build the static app and deploy it to GitHub Pages, which is available for public repositories on GitHub Free. Keep the deployment workflow on standard GitHub-hosted runners; these are free for public repositories.
 - [ ] Update acknowledgments with actual library versions, licenses, data/content sources, and AI tools actually used; do not list planned tools as used until they are used.
 - [ ] Capture a screenshot of the results view with the body map and confirmed results side by side, plus a screenshot of the equivalent 2D system list.
-- [ ] Record a 2–5 minute demo: open the fictional report pair, verify OCR, correct one field, select kidney and liver associations in the 3D map, show the linked result count and printed-range status, open both guides, inspect range and trend views, prepare questions, clear data, and explain the map’s limits.
+- [ ] Capture an evidence-path screenshot showing a selected 3D system, its confirmed result card, and the matching source row highlighted in the local report preview.
+- [ ] Record a 2–5 minute demo: open the fictional report pair, verify OCR, correct one field, select kidney and liver associations in the 3D map, show the linked result count and printed-range status, open a result’s highlighted source row, show a compatible “What changed” card, inspect range and trend views, print the visit brief, clear data, and explain the map’s limits.
 - [ ] Complete all seven event submission items and submit before Dec 19, 2026, 1:30 PM IST.
 
 ## Suggested Build Schedule
 
 - Dec 11: approve scope, create repo, finish static shell and choose/credit the 3D asset.
 - Dec 12: implement the report model, range logic, and synthetic fixtures.
-- Dec 13–14: build PDF/image intake, OCR, and the manual confirmation flow.
+- Dec 13–14: build PDF/image intake, OCR source coordinates, evidence panel, and the manual confirmation flow.
 - Dec 15: write and source-check the marker guide.
-- Dec 16: connect the 3D map to confirmed marker data and add range/trend visualizations.
+- Dec 16: connect the 3D map to confirmed marker data and add range, trend, and “What changed” views.
 - Dec 17: accessibility, privacy, and regression checks; fix failures.
 - Dec 18: deploy the demo, capture screenshots, finalize README and demo recording.
 - Dec 19: submit with buffer before the 1:30 PM IST deadline.
