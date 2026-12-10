@@ -2,7 +2,7 @@
 
 **Make lab results easier to understand.**
 
-LabSimplify is a planned, free, browser-based educational tool for turning a lab report into a confirmed, readable results table, simple visualizations, and questions a person can take to a clinician.
+LabSimplify is a planned, free, browser-based educational tool for turning a lab report into confirmed, readable results, a 3D body-system explorer, visualizations, and questions a person can take to a clinician.
 
 > **Project status: planning.** This public repository currently contains the product brief and implementation plan. The app has not been built yet.
 
@@ -12,10 +12,11 @@ LabSimplify is a planned, free, browser-based educational tool for turning a lab
 - Extract text locally, then ask the user to verify every detected test, value, unit, and reference range before showing an explanation.
 - Explain a small set of common lab markers using a locally stored, source-linked glossary.
 - Show each confirmed value against the reference range printed on that report.
+- Highlight the body system associated with a confirmed marker in an interactive 3D atlas. This shows a test association, not a diagnosis or an organ condition.
 - Compare results over time only when the test, unit, and date can be matched safely.
 - Make a printable visit-preparation sheet with neutral questions for a healthcare professional.
 
-The first version will focus on common blood-test panels. It will not interpret X-rays or MRIs, diagnose conditions, recommend treatment, or generate an overall health score.
+The first version will focus on common blood-test panels. It will not interpret X-rays or MRIs, diagnose conditions, recommend treatment, or generate an overall health score. The body view will have a keyboard-accessible 2D list fallback and will not label an organ as diseased based on a lab result.
 
 ## Privacy and cost
 
@@ -37,6 +38,7 @@ These product limits do not establish regulatory status. The [FDA's January 2026
 ## Planned technology
 
 - React, TypeScript, and Vite for a static single-page app.
+- Three.js for the interactive 3D body-system view.
 - Mozilla PDF.js for text extraction and rendering scanned PDF pages.
 - Tesseract.js for in-browser OCR of images and rendered PDF pages. Its project documents browser use and notes that it does not process PDFs directly; the plan therefore uses PDF.js to render pages first. See [Tesseract.js](https://github.com/naptha/tesseract.js).
 - Recharts for accessible, responsive charts.
@@ -44,10 +46,12 @@ These product limits do not establish regulatory status. The [FDA's January 2026
 
 No paid API or hosted AI model is planned. Medical explanations will be written as a small, reviewed reference catalog with links to [MedlinePlus](https://medlineplus.gov/lab-tests/how-to-understand-your-lab-results/), not generated from a patient's health data.
 
+The 3D model is still to be selected. The plan is to use original geometry or model assets with verified redistribution terms and include per-asset attribution. Z-Anatomy is licensed CC BY-SA 4.0, while some referenced components have separate licenses; each mesh must be checked and non-commercial-only parts excluded. See [Z-Anatomy's asset license](https://github.com/Z-Anatomy/Models-of-human-anatomy/blob/master/License.txt) and [Three.js MIT license](https://github.com/mrdoob/three.js/blob/dev/LICENSE).
+
 ## Acknowledgments
 
 The project direction was informed by the Agastya concept write-up supplied for this project. Planning and this initial documentation were prepared with OpenAI Codex assistance. When the working prototype is built, this section will be updated with the actual libraries, AI tools, datasets, and content sources used.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Source code: MIT. See [LICENSE](LICENSE). Third-party model assets will keep their own license and attribution records.

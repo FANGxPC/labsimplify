@@ -2,11 +2,11 @@
 
 > **For agentic workers:** Use the available executing-plans or subagent-driven-development skill to implement this plan task by task. Steps use checkbox syntax for tracking.
 
-**Goal:** Build a free, client-only app that turns common lab reports into user-confirmed results, source-linked plain-language guides, useful charts, and clinician-visit questions.
+**Goal:** Build a free, client-only app that turns common lab reports into user-confirmed results, source-linked plain-language guides, an interactive 3D body-system map, useful charts, and clinician-visit questions.
 
-**Architecture:** A React/TypeScript/Vite static application processes documents in the browser. PDF.js extracts text or renders image-only PDF pages; Tesseract.js OCRs images locally; a deterministic parser creates candidate rows; the user confirms them before the app classifies values against the ranges printed in the report or charts trends. Explanations come from a small authored glossary with references, never from an online model.
+**Architecture:** A React/TypeScript/Vite static application processes documents in the browser. PDF.js extracts text or renders image-only PDF pages; Tesseract.js OCRs images locally; a deterministic parser creates candidate rows; the user confirms them before the app classifies values against the ranges printed in the report. A reviewed marker-to-body-system catalog drives a Three.js body map; selecting a system filters results and opens its source-linked guide. Charts and a 2D accessible list provide equivalent data views.
 
-**Tech Stack:** React, TypeScript, Vite, PDF.js, Tesseract.js, Recharts, Lucide React, Vitest, Testing Library, GitHub Pages.
+**Tech Stack:** React, TypeScript, Vite, Three.js, PDF.js, Tesseract.js, Recharts, Lucide React, Vitest, Testing Library, GitHub Pages.
 
 **Spec:** docs/PRODUCT_SPEC.md
 
@@ -18,6 +18,8 @@
 - Use the reference range printed on the report; do not substitute universal ranges or silently convert units.
 - Require user confirmation for all extracted rows before computing statuses, summaries, or charts.
 - Use synthetic data in public examples, fixtures, screenshots, and demos.
+- A body highlight means “this test is associated with this system,” never “this organ is diseased” or “this result identifies a problem location.”
+- Every 3D asset must have a verified redistribution license and required attribution. Exclude meshes with non-commercial-only terms; keep code and asset licenses clearly separated.
 - Credit third-party software, content sources, datasets, and AI coding assistance in the public submission.
 - Meaningful original work must be completed during the hackathon window; the existing Agastya write-up is a reference, not code or a finished submission.
 
@@ -27,6 +29,7 @@
 - Multi-page and mixed PDFs containing selectable text and scanned pages must preserve page order and clearly identify pages that could not be read.
 - Missing, one-sided, non-numeric, or ambiguous ranges and result formats such as “positive,” “negative,” “<”, or “>” must not be assigned a numeric range status by guesswork.
 - Trend data with mismatched analytes, units, dates, or unknown report sources must be blocked or visibly qualified.
+- Unknown, unconfirmed, or unmapped results must not highlight a 3D region; the system list and 3D view must always agree.
 - Encrypted, corrupt, oversized, or unsupported files must fail locally with an understandable fallback to manual entry and no upload attempt.
 
 ## File Structure
@@ -36,8 +39,11 @@
 - src/features/report: report types, deterministic extraction, range status, user correction, and session state.
 - src/features/guides: authored marker explanations and source links.
 - src/features/visualizations: result summaries, range plots, and cautious trend charts.
+- src/features/body-map: the Three.js scene, test-to-system mappings, selection behavior, and accessible 2D fallback.
 - src/features/visit-prep: question templates and print layout.
 - src/data: synthetic sample report and English marker glossary.
+- public/models: optimized, locally served 3D atlas assets only after license review.
+- docs/ASSET_CREDITS.md: per-asset attribution, source, and license.
 - src/test: shared test setup and synthetic fixtures.
 - public/ocr: locally served English OCR data and worker assets with their license notices.
 - docs/PRODUCT_SPEC.md: product scope and safety rules.
@@ -138,7 +144,7 @@
 - Create: src/features/guides/markerGuides.test.ts
 
 **Interfaces:**
-- MarkerGuide contains canonicalKey, whatItMeasures, whyItMayBeOrdered, contextNotes, sourceLabel, sourceUrl, and reviewedOn.
+- MarkerGuide contains canonicalKey, whatItMeasures, whyItMayBeOrdered, contextNotes, sourceLabel, sourceUrl, reviewedOn, and relatedSystemIds. relatedSystemIds is reviewed authored content, not model-generated inference.
 - getMarkerGuide(canonicalKey: string): MarkerGuide | undefined returns authored content only; it does not call a model or an API.
 
 - [ ] Cover a limited first set: hemoglobin, white blood cells, platelets, glucose, creatinine, eGFR, ALT, total cholesterol, LDL, HDL, and HbA1c.
@@ -147,25 +153,39 @@
 - [ ] Write the failing tests getMarkerGuide_returnsKnownAuthoredEntry, getMarkerGuide_returnsUndefinedForUnknownMarker, and markerGuides_haveSourceAndReviewDate; assert no guide is invented for an unsupported marker and all shipped entries have a source URL and review date.
 - [ ] Render “No guide yet” for unknown markers instead of generating an explanation.
 
-### Task 6: Build the results overview, range visuals, and cautious trends
+### Task 6: Build the 3D body-system explorer and results visualizations
 
 **Files:**
+- Create: src/features/body-map/BodySystemMap.tsx
+- Create: src/features/body-map/BodySystemList.tsx
+- Create: src/features/body-map/systemMap.ts
+- Create: src/features/body-map/systemMap.test.ts
 - Create: src/features/visualizations/ResultsOverview.tsx
 - Create: src/features/visualizations/ReferenceRangePlot.tsx
 - Create: src/features/visualizations/TrendChart.tsx
 - Create: src/features/visualizations/buildTrendSeries.ts
 - Create: src/features/visualizations/buildTrendSeries.test.ts
+- Create: docs/ASSET_CREDITS.md
+- Create: public/models/body-atlas.glb only if selected source assets pass per-file license review
 
 **Interfaces:**
+- bodySystemsForResults(results: LabResult[]): BodySystemState[] derives only system IDs explicitly present in confirmed marker guides.
+- BodySystemMap accepts BodySystemState[] and onSelectSystem(systemId: string): void; it never derives medical meaning from value magnitude.
+- BodySystemList accepts the same BodySystemState[] and provides keyboard-accessible, screen-reader-readable equivalent navigation.
 - ResultsOverview accepts confirmed LabResult[] and shows counts for below, within, above, and needs-review.
 - ReferenceRangePlot accepts one confirmed numeric result with numeric low and high bounds; otherwise it renders a text-only status.
 - buildTrendSeries(reports: ParsedReport[], canonicalKey: string): TrendSeriesResult returns comparable points or a specific reason the comparison is unavailable.
 
+- [ ] Write the failing tests bodySystemsForResults_usesOnlyConfirmedMappedMarkers, bodySystemsForResults_ignoresUnknownMarkers, and bodyMap_selectingSystemFiltersResults; assert that unconfirmed or unknown results never create a highlight.
+- [ ] Write the failing tests bodySystemList_matchesMapSelections, bodyMap_usesListFallbackWithoutWebGL, and bodyMap_respectsReducedMotion; assert equal navigation, a usable non-WebGL state, and no automatic motion when reduced motion is preferred.
+- [ ] Select a low-poly human atlas whose individual files permit redistribution, record source/license/attribution in docs/ASSET_CREDITS.md, and exclude any CC BY-NC or other non-commercial-only mesh. If provenance is unclear or the optimized asset exceeds a 4 MB compressed GLB budget, use an original stylized Three.js mannequin and custom system markers.
+- [ ] Build the scene with user-controlled rotate/zoom, labeled system markers, and no automatic spinning. A selected or flagged system gets one focus highlight and a count of linked confirmed results; status remains textual and comes from the report’s range. Keep the visible caption: “Highlighted regions show systems associated with confirmed tests, not a diagnosis.”
+- [ ] Link supported confirmed markers to systems: hemoglobin, white blood cells, and platelets to blood; creatinine and eGFR to kidney function; ALT to liver; glucose and HbA1c to glucose regulation; cholesterol markers to circulation. Keep the explanation tied to each marker guide.
 - [ ] Write the failing tests buildTrendSeries_rejectsUnconfirmedResult, buildTrendSeries_rejectsDifferentTest, buildTrendSeries_rejectsDifferentUnit, buildTrendSeries_rejectsMissingDate, and buildTrendSeries_qualifiesDifferentOrUnknownLab; assert that incompatible points are excluded or carry the exact comparison warning.
 - [ ] Draw a range plot using the report’s actual printed bounds and exact value; always label the values and the report source.
 - [ ] Draw trend lines only for compatible confirmed results; show a visible comparison caution when laboratory identity or methods differ.
-- [ ] Use labels and icons as well as color; support keyboard navigation, text alternatives, and a readable data table for each chart.
-- [ ] Do not show an organ map, disease risk, severity ranking, or overall health score.
+- [ ] Use labels and icons as well as color; support keyboard navigation, text alternatives, a readable data table for each chart, and the 2D body-system list.
+- [ ] Do not show a disease-risk label, severity ranking, organ diagnosis, or overall health score.
 - [ ] Run visualization tests with synthetic values and confirm charts do not drop out-of-range results or hide units.
 
 ### Task 7: Add visit preparation and sample-report flow
@@ -175,14 +195,14 @@
 - Create: src/features/visit-prep/buildQuestions.test.ts
 - Create: src/features/visit-prep/VisitPrep.tsx
 - Create: src/features/visit-prep/print.css
-- Create: src/data/sampleReport.ts
+- Create: src/data/sampleReports.ts
 
 **Interfaces:**
 - buildQuestions(results: LabResult[]): VisitQuestion[] returns neutral templates based only on confirmed report flags.
 - VisitPrep accepts the confirmed report and renders original values, source-range statuses, guide links, and questions.
 
 - [ ] Write the failing tests buildQuestions_usesOnlyConfirmedRows, buildQuestions_returnsNeutralPrompts, and buildQuestions_returnsNoPromptForUnknownFlags; assert prompts cite the report status and contain no diagnosis or treatment instruction.
-- [ ] Add a clearly fictional sample report and mark all sample values as synthetic.
+- [ ] Add two clearly fictional, visibly watermarked sample reports with different dates and compatible test names/units, including synthetic high creatinine and ALT values plus in-range results, so the demo shows kidney- and liver-related systems and a cautious trend after confirmation. Label every sample value and reference interval as fictional demo data; they are not recommended thresholds.
 - [ ] Add neutral prompts such as asking what a result means in context or whether follow-up testing is appropriate.
 - [ ] Add print styles so the user can choose the browser’s Save as PDF; do not upload or email the result.
 - [ ] Run question-builder tests and verify the sample flow can be completed without a personal medical document.
@@ -210,16 +230,17 @@
 - [ ] Set a Content Security Policy allowing only same-origin scripts, workers, connections, styles, and assets, plus blob/data sources only where needed for local previews and worker execution.
 - [ ] Build the static app and deploy it to GitHub Pages, which is available for public repositories on GitHub Free. Keep the deployment workflow on standard GitHub-hosted runners; these are free for public repositories.
 - [ ] Update acknowledgments with actual library versions, licenses, data/content sources, and AI tools actually used; do not list planned tools as used until they are used.
-- [ ] Record a 2–5 minute demo: upload synthetic report, verify OCR, correct one field, inspect range and trend charts, prepare questions, clear data, and explain the limitations.
+- [ ] Capture a screenshot of the results view with the body map and confirmed results side by side, plus a screenshot of the equivalent 2D system list.
+- [ ] Record a 2–5 minute demo: open the fictional report pair, verify OCR, correct one field, select kidney and liver associations in the 3D map, show the linked result count and printed-range status, open both guides, inspect range and trend views, prepare questions, clear data, and explain the map’s limits.
 - [ ] Complete all seven event submission items and submit before Dec 19, 2026, 1:30 PM IST.
 
 ## Suggested Build Schedule
 
-- Dec 11: approve scope, create repo, finish static shell and visual direction.
+- Dec 11: approve scope, create repo, finish static shell and choose/credit the 3D asset.
 - Dec 12: implement the report model, range logic, and synthetic fixtures.
 - Dec 13–14: build PDF/image intake, OCR, and the manual confirmation flow.
 - Dec 15: write and source-check the marker guide.
-- Dec 16: add range and trend visualizations plus visit-prep output.
+- Dec 16: connect the 3D map to confirmed marker data and add range/trend visualizations.
 - Dec 17: accessibility, privacy, and regression checks; fix failures.
 - Dec 18: deploy the demo, capture screenshots, finalize README and demo recording.
 - Dec 19: submit with buffer before the 1:30 PM IST deadline.
@@ -228,7 +249,8 @@
 
 - GitHub Pages is available in public repositories on GitHub Free: https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits
 - Standard GitHub-hosted runners are free for public repositories: https://docs.github.com/en/actions/concepts/billing-and-usage
-- Standard GitHub-hosted runners are free for public repositories: https://docs.github.com/en/actions/concepts/billing-and-usage
 - Tesseract.js runs in the browser; it recognizes images and does not process PDFs directly, so PDF.js must render scanned PDF pages first: https://github.com/naptha/tesseract.js
 - MedlinePlus explains that reference ranges vary, one result is not a complete health picture, and values should be interpreted with clinical context: https://medlineplus.gov/lab-tests/how-to-understand-your-lab-results/
 - The FDA’s January 2026 CDS guidance includes functions intended for patients and caregivers; the app must avoid diagnosis/treatment claims and must not treat a disclaimer as a substitute for reviewing intended function: https://www.fda.gov/regulatory-information/search-fda-guidance-documents/clinical-decision-support-software
+- Three.js is MIT-licensed: https://github.com/mrdoob/three.js/blob/dev/LICENSE
+- Z-Anatomy’s atlas is CC BY-SA 4.0, with some referenced components under separate licenses; include only per-file-reviewed assets: https://github.com/Z-Anatomy/Models-of-human-anatomy/blob/master/License.txt
