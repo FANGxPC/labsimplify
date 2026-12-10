@@ -49,6 +49,10 @@
 - public/ocr: locally served English OCR data and worker assets with their license notices.
 - docs/PRODUCT_SPEC.md: product scope and safety rules.
 - docs/superpowers/plans/2026-12-11-labsimplify.md: this execution plan.
+- docs/HACKATHON_ALIGNMENT.md: track fit, judging evidence, eligibility, disclosure, and deadline checklist.
+- docs/DEVPOST_SUBMISSION.md: all seven submission fields, clearly marked as draft until the app exists.
+- docs/DEMO_SCRIPT.md: timed walkthrough for the working prototype.
+- docs/BUILD_LOG.md: dated records of actual work completed during the event window.
 
 ---
 
@@ -240,6 +244,9 @@
 - Modify: index.html
 - Create: docs/PRIVACY.md
 - Create: docs/DEMO_SCRIPT.md
+- Modify: docs/HACKATHON_ALIGNMENT.md
+- Modify: docs/DEVPOST_SUBMISSION.md
+- Modify: docs/BUILD_LOG.md
 - Create: .github/workflows/pages.yml using standard ubuntu-latest GitHub-hosted runners and the official Pages deployment actions
 - Modify: public/ocr/README.md
 
@@ -258,18 +265,21 @@
 - [ ] Capture an evidence-path screenshot showing a selected 3D system, its confirmed result card, and the matching source row highlighted in the local report preview.
 - [ ] Record a 2–5 minute demo: open the fictional report pair, verify OCR, correct one field, select kidney and liver associations in the 3D map, show the linked result count and printed-range status, open a result’s highlighted source row, show a compatible “What changed” card, inspect range and trend views, print the visit brief, clear data, and explain the map’s limits.
 - [ ] Run a five-person comprehension walkthrough using fictional reports only. Ask each person to find what one test measures, its reported value/unit/range, the source page, and one question for a clinician. Record where people hesitate and fix the most common wording/navigation issue; do not collect personal health information or present this as clinical validation.
-- [ ] Complete all seven event submission items and submit before Dec 19, 2026, 1:30 PM IST.
+- [ ] Complete all seven fields in docs/DEVPOST_SUBMISSION.md with verified links and descriptions of the shipped app; remove planning language from the final write-up.
+- [ ] Map each judging criterion to evidence from the actual prototype and report only real user-walkthrough findings.
+- [ ] Update docs/BUILD_LOG.md with dated implementation milestones and actual verification evidence; preserve the original commit history.
+- [ ] Confirm student/country/age/team eligibility and the one-project-per-person rule before submission.
+- [ ] Complete all seven event submission items and submit by Dec 19, 2026, 11:30 AM IST, leaving a two-hour buffer before the stated deadline.
 
 ## Suggested Build Schedule
 
-- Dec 11: approve scope, create repo, finish static shell and choose/credit the 3D asset.
-- Dec 12: implement the report model, range logic, and synthetic fixtures.
-- Dec 13–14: build PDF/image intake, OCR source coordinates, evidence panel, and the manual confirmation flow.
-- Dec 15: write and source-check the marker guide.
+- Dec 11–12: freeze the user problem and core scope; build the app shell, report model, and synthetic report pair.
+- Dec 13–14: build PDF/image intake, OCR source coordinates, evidence panel, and manual confirmation flow.
+- Dec 15: write and source-check plain-language marker and term guides.
 - Dec 16: connect the 3D map to confirmed marker data and add range, trend, and “What changed” views.
-- Dec 17: accessibility, privacy, and regression checks; fix failures.
-- Dec 18: deploy the demo, capture screenshots, finalize README and demo recording.
-- Dec 19: submit with buffer before the 1:30 PM IST deadline.
+- Dec 17: feature freeze; run accessibility, privacy, and comprehension checks and fix blocking issues.
+- Dec 18: deploy the working demo, capture screenshots, finish acknowledgments and Devpost fields, then record and review the 2–5 minute video.
+- Dec 19 by 11:30 AM IST: submit and confirm the Devpost page well before the 1:30 PM IST deadline.
 
 ## Free Resource Notes
 

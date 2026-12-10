@@ -37,6 +37,10 @@ These product limits do not establish regulatory status. The [FDA's January 2026
 
 - [Product brief](docs/PRODUCT_SPEC.md)
 - [Implementation plan](docs/superpowers/plans/2026-12-11-labsimplify.md)
+- [Hackathon alignment](docs/HACKATHON_ALIGNMENT.md)
+- [Devpost submission draft](docs/DEVPOST_SUBMISSION.md)
+- [3-minute demo script](docs/DEMO_SCRIPT.md)
+- [Build log](docs/BUILD_LOG.md)
 
 ## Planned technology
 
