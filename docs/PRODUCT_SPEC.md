@@ -24,6 +24,7 @@ The primary user is an adult patient who receives a PDF, scan, or photo of a lab
 
 - Common blood tests represented in CBC, metabolic, lipid, and HbA1c panels.
 - PDF and image intake processed entirely in the browser.
+- Files up to 15 MB and PDFs up to 15 pages; larger, encrypted, or damaged documents show an error and a manual-entry fallback.
 - A review-and-correct step before a report is summarized.
 - A deterministic parser for common table rows; no diagnosis or causal reasoning.
 - A curated, source-linked glossary for a limited set of common markers.
@@ -59,6 +60,7 @@ MedlinePlus notes that lab reference ranges can vary by laboratory and test meth
 
 - Process PDF text, page rendering, OCR, parsing, correction, and charts in the browser.
 - Bundle the PDF.js worker, Tesseract.js worker, and English OCR data with the static app so report contents do not need to be fetched from third-party CDNs.
+- Add a Content Security Policy that restricts scripts, workers, and network connections to the app origin, with only the blob/data sources required for local file previews and OCR workers.
 - Keep reports in memory only for the current browser session; do not write report content to localStorage, IndexedDB, cookies, console logs, analytics, or remote endpoints.
 - Provide a clear-session control that removes the loaded file, extracted text, confirmed values, and charts.
 - Use synthetic examples in screenshots, tests, public issue reports, and the demo video.

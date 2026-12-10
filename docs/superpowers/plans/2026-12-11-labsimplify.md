@@ -78,10 +78,11 @@
 **Interfaces:**
 - LabResult includes id, canonicalKey, originalLabel, valueText, numericValue, unit, referenceLow, referenceHigh, reportFlag, sourceText, sourcePage, labName, confidence, and confirmed.
 - ParsedReport includes id, fileName, reportDate, labName, results, and warnings.
-- getRangeStatus(result: LabResult): RangeStatus returns below, within, above, not-assessed, or needs-review. It uses only the result’s confirmed printed bounds.
+- getRangeStatus(result: LabResult): RangeStatus returns below, within, above, or needs-review. It uses only the result’s confirmed printed bounds.
+- PageText includes pageNumber, text, and source kind, where source kind is selectable-pdf-text or local-ocr.
 
-- [ ] Write tests for lower than, equal to, within, equal to, and higher than two-sided bounds.
-- [ ] Write tests proving missing bounds, non-numeric values, unconfirmed rows, and unsupported comparators return not-assessed or needs-review.
+- [ ] Write the failing tests getRangeStatus_returnsBelowJustUnderLowerBound, getRangeStatus_returnsWithinAtBothBounds, and getRangeStatus_returnsAboveJustOverUpperBound; assert the exact statuses below, within, and above.
+- [ ] Write the failing tests getRangeStatus_requiresConfirmation, getRangeStatus_marksMissingBoundsForReview, getRangeStatus_marksNonNumericValuesForReview, and getRangeStatus_marksUnsupportedComparatorsForReview; assert needs-review in every case.
 - [ ] Implement the typed model and pure range-status function without global thresholds or unit conversion.
 - [ ] Run the range-status test file and confirm every case passes.
 
@@ -100,10 +101,10 @@
 - extractImage(file: File): Promise<OcrPage> calls one reusable Tesseract worker and returns recognized text plus confidence.
 - ImportResult includes ordered pages, detected warnings, and the input file name; it never contains a remote URL.
 
-- [ ] Write tests for selectable PDF text, scanned-page fallback, image OCR confidence, cancellation, and recoverable worker failure using mocked workers.
+- [ ] Write the failing tests extractPdf_preservesPageOrder, extractPdf_ocrOnlyPagesWithoutSelectableText, extractImage_returnsTextAndConfidence, and importWorker_returnsLocalErrorsForUnsupportedFiles; assert ordered text, OCR only for scanned pages, confidence metadata, and a recoverable error with no remote upload.
 - [ ] Bundle PDF.js worker files, Tesseract.js worker files, and English model data from their published packages; document versions and licenses in public/ocr/README.md.
 - [ ] Configure PDF.js to preserve page order and configure OCR progress without logging recognized text.
-- [ ] Enforce a documented file-size and page-count limit with a clear local error; do not silently skip pages.
+- [ ] Enforce MAX_FILE_BYTES = 15 * 1024 * 1024 and MAX_PDF_PAGES = 15 with a clear local error and manual-entry fallback; do not silently skip pages.
 - [ ] Run the import tests and inspect the browser Network panel: selecting a file must not send its bytes or OCR text to an origin.
 
 ### Task 4: Parse rows and let the user correct them
@@ -120,11 +121,12 @@
 - ReviewReport accepts ParsedReport and onConfirm(report: ParsedReport): void.
 - Users can edit or remove a row, mark a row confirmed, enter a row manually, set the report date, and clear the session.
 
-- [ ] Write parser fixture tests for common CBC, metabolic, lipid, and HbA1c rows, including decimal values, units, flags, page boundaries, and missing ranges.
+- [ ] Write the failing tests parseRows_readsValueUnitAndPrintedRange, parseRows_preservesOriginalSourceLine, parseRows_handlesDecimalAndFlag, and parseRows_marksAmbiguousOrMissingRangeForReview; assert the exact parsed fields and confidence/confirmation state for each synthetic fixture.
 - [ ] Parse test labels using an explicit local synonym table; retain the exact raw source line next to each proposed extraction.
 - [ ] Assign confidence from recognizable row structure and OCR confidence; low-confidence fields remain visibly unconfirmed.
 - [ ] Implement an editable review table that requires every included row to be confirmed before enabling “Explain my results.”
 - [ ] Ensure React state owns the file and parsed text for the current session only; clear-session removes all document-derived state.
+- [ ] Write the failing interaction tests reviewReport_blocksUnconfirmedRows, resultEditor_changesOnlySelectedField, reviewReport_allowsManualEntry, and clearSession_removesFileAndParsedData; assert that only the corrected row changes and no results remain after clearing.
 - [ ] Run parser and interaction tests; confirm corrections update only the intended field.
 
 ### Task 5: Add a small source-linked marker guide
@@ -142,7 +144,7 @@
 - [ ] Cover a limited first set: hemoglobin, white blood cells, platelets, glucose, creatinine, eGFR, ALT, total cholesterol, LDL, HDL, and HbA1c.
 - [ ] Write short explanations in neutral language; say what a test measures and that the clinician interprets it with history and other results.
 - [ ] Link each entry to the relevant MedlinePlus page; paraphrase in original wording and keep source/version review dates.
-- [ ] Add tests requiring every guide entry to have a source URL and forbidding empty explanatory fields.
+- [ ] Write the failing tests getMarkerGuide_returnsKnownAuthoredEntry, getMarkerGuide_returnsUndefinedForUnknownMarker, and markerGuides_haveSourceAndReviewDate; assert no guide is invented for an unsupported marker and all shipped entries have a source URL and review date.
 - [ ] Render “No guide yet” for unknown markers instead of generating an explanation.
 
 ### Task 6: Build the results overview, range visuals, and cautious trends
@@ -159,7 +161,7 @@
 - ReferenceRangePlot accepts one confirmed numeric result with numeric low and high bounds; otherwise it renders a text-only status.
 - buildTrendSeries(reports: ParsedReport[], canonicalKey: string): TrendSeriesResult returns comparable points or a specific reason the comparison is unavailable.
 
-- [ ] Write tests rejecting unconfirmed rows, mismatched canonical tests, mismatched units, missing dates, and uncertain lab identity from an unqualified trend.
+- [ ] Write the failing tests buildTrendSeries_rejectsUnconfirmedResult, buildTrendSeries_rejectsDifferentTest, buildTrendSeries_rejectsDifferentUnit, buildTrendSeries_rejectsMissingDate, and buildTrendSeries_qualifiesDifferentOrUnknownLab; assert that incompatible points are excluded or carry the exact comparison warning.
 - [ ] Draw a range plot using the report’s actual printed bounds and exact value; always label the values and the report source.
 - [ ] Draw trend lines only for compatible confirmed results; show a visible comparison caution when laboratory identity or methods differ.
 - [ ] Use labels and icons as well as color; support keyboard navigation, text alternatives, and a readable data table for each chart.
@@ -179,7 +181,7 @@
 - buildQuestions(results: LabResult[]): VisitQuestion[] returns neutral templates based only on confirmed report flags.
 - VisitPrep accepts the confirmed report and renders original values, source-range statuses, guide links, and questions.
 
-- [ ] Write tests proving questions are based on confirmed rows and never contain diagnosis or treatment instructions.
+- [ ] Write the failing tests buildQuestions_usesOnlyConfirmedRows, buildQuestions_returnsNeutralPrompts, and buildQuestions_returnsNoPromptForUnknownFlags; assert prompts cite the report status and contain no diagnosis or treatment instruction.
 - [ ] Add a clearly fictional sample report and mark all sample values as synthetic.
 - [ ] Add neutral prompts such as asking what a result means in context or whether follow-up testing is appropriate.
 - [ ] Add print styles so the user can choose the browser’s Save as PDF; do not upload or email the result.
@@ -191,19 +193,22 @@
 - Modify: README.md
 - Modify: docs/PRODUCT_SPEC.md
 - Modify: docs/superpowers/plans/2026-12-11-labsimplify.md
+- Modify: index.html
 - Create: docs/PRIVACY.md
 - Create: docs/DEMO_SCRIPT.md
-- Create: .github/workflows/pages.yml or configure GitHub Pages to publish a built static branch
+- Create: .github/workflows/pages.yml using standard ubuntu-latest GitHub-hosted runners and the official Pages deployment actions
 - Modify: public/ocr/README.md
 
 **Interfaces:**
 - The published app is static and works without credentials, backend, or paid APIs.
 - The README lists the real stack, licenses, content sources, limitations, and AI-assisted coding disclosure.
 
-- [ ] Test upload, review, edit, clear, chart, print, keyboard-only navigation, zoom to 200%, and small-screen layout with synthetic reports.
+- [ ] Write the failing end-to-end tests app_completesSampleReportFlow, app_clearsReportOnRequest, and app_neverSendsReportContent; assert the sample completes, clearing removes the visible report, and request mocks receive no selected file or OCR text.
+- [ ] Verify upload, review, edit, clear, chart, print, keyboard-only navigation, zoom to 200%, and small-screen layout with synthetic reports.
 - [ ] Inspect browser requests to verify no report file, OCR output, health values, or analytics event leaves the browser.
 - [ ] Add a prominent scope notice and privacy instructions near the upload control, not only in a footer.
-- [ ] Build the static app and deploy it to GitHub Pages, which is available for public repositories on GitHub Free.
+- [ ] Set a Content Security Policy allowing only same-origin scripts, workers, connections, styles, and assets, plus blob/data sources only where needed for local previews and worker execution.
+- [ ] Build the static app and deploy it to GitHub Pages, which is available for public repositories on GitHub Free. Keep the deployment workflow on standard GitHub-hosted runners; these are free for public repositories.
 - [ ] Update acknowledgments with actual library versions, licenses, data/content sources, and AI tools actually used; do not list planned tools as used until they are used.
 - [ ] Record a 2–5 minute demo: upload synthetic report, verify OCR, correct one field, inspect range and trend charts, prepare questions, clear data, and explain the limitations.
 - [ ] Complete all seven event submission items and submit before Dec 19, 2026, 1:30 PM IST.
@@ -222,6 +227,8 @@
 ## Free Resource Notes
 
 - GitHub Pages is available in public repositories on GitHub Free: https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits
+- Standard GitHub-hosted runners are free for public repositories: https://docs.github.com/en/actions/concepts/billing-and-usage
+- Standard GitHub-hosted runners are free for public repositories: https://docs.github.com/en/actions/concepts/billing-and-usage
 - Tesseract.js runs in the browser; it recognizes images and does not process PDFs directly, so PDF.js must render scanned PDF pages first: https://github.com/naptha/tesseract.js
 - MedlinePlus explains that reference ranges vary, one result is not a complete health picture, and values should be interpreted with clinical context: https://medlineplus.gov/lab-tests/how-to-understand-your-lab-results/
 - The FDA’s January 2026 CDS guidance includes functions intended for patients and caregivers; the app must avoid diagnosis/treatment claims and must not treat a disclaimer as a substitute for reviewing intended function: https://www.fda.gov/regulatory-information/search-fda-guidance-documents/clinical-decision-support-software
