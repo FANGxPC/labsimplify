@@ -2,19 +2,29 @@
 
 ## Goal
 
-Build a free, privacy-first web prototype that helps a non-specialist understand the labels and numbers on a common laboratory report, while preserving the source values and making it easy to discuss the report with a healthcare professional.
+Build a free, privacy-first web prototype that helps a non-specialist understand a common laboratory report in plain language. Preserve each source value and show what a test measures, what the report itself says, where the result came from, and how the person can discuss it with a healthcare professional.
 
 ## User and problem
 
-The primary user is an adult patient who receives a PDF, scan, or photo of a laboratory report and cannot confidently read the abbreviations, units, flags, and reference ranges. The user wants a clear explanation and visual context without having their report uploaded to a paid AI service.
+The primary user is an adult patient who receives a PDF, scan, or photo of a laboratory report and cannot confidently read its abbreviations, units, flags, values, and reference ranges. They need a simple explanation that stays connected to the wording and numbers in their own document, visual context for relevant results, and a clear way to prepare questions without uploading the report to a paid service.
+
+## Core experience
+
+Every screen should help answer four everyday questions: **What is this test? What does my report say? Where did this value come from? What could I ask my clinician?**
+
+- Start with a short “In plain language” explanation. Let the user open “More context” for a longer, source-linked note.
+- Show a separate “On your report” block with the exact test label, value, unit, printed range, and the lab’s flag or the app’s report-specific range status.
+- Explain supported abbreviations, units, and report flags with a reviewed local glossary. If a term is not in the glossary, keep the original wording and say no explanation is available.
+- Keep the source page and extracted line one click away. Visualizations add context to those values.
+- Offer one neutral question the user can take to a clinician, with an option to include it in the visit brief.
 
 ## MVP user journey
 
 1. The user opens the one-click fictional sample case or chooses a PDF, JPEG, or PNG file.
 2. The browser extracts selectable PDF text directly. For image-only pages, PDF.js renders each page and Tesseract.js recognizes its text locally.
-3. The app proposes rows containing a test name, result, unit, reference interval, report flag, and source text.
+3. The app proposes rows containing a test name, result, unit, reference interval, report flag, and source location.
 4. The user reviews and corrects each row. Uncertain values remain unclassified until confirmed.
-5. The app compares confirmed numeric results only with the reference range printed on the same report.
+5. A simple-language overview explains supported test names and abbreviations, and shows confirmed values only against the reference range printed on the same report.
 6. The user opens a 3D body-system explorer that highlights systems linked to confirmed markers in a reviewed mapping catalog. Selecting a region filters the results and opens the related marker guide. A keyboard-friendly list offers the same navigation.
 7. Selecting a result opens its source page and highlights the matching report line when the parser can locate it; otherwise, it shows the exact quoted source line and page number.
 8. The user compares compatible dated reports in a “What changed” card, with exact values and units. The app makes no better/worse judgment and suppresses the calculated difference when test identity, unit, date, or report source cannot be matched safely.
@@ -41,6 +51,8 @@ The primary user is an adult patient who receives a PDF, scan, or photo of a lab
 - A review-and-correct step before a report is summarized.
 - A deterministic parser for common table rows; no diagnosis or causal reasoning.
 - A curated, source-linked glossary for a limited set of common markers.
+- A plain-language term guide for the abbreviations, units, range labels, and report flags in the supported markers and fictional sample reports.
+- A two-level explanation card: one short everyday-language explanation by default, with sourced context available on demand.
 - A “Where this came from” evidence panel that opens the source page and outlines the extracted row when coordinates are available; it always keeps the exact source quote and page number.
 - An interactive 3D body-system map driven by a reviewed, explicit test-to-system mapping. It highlights the system associated with a confirmed marker and filters the result list when selected.
 - A selected or flagged system gets one clear highlight and a count of its confirmed linked results; individual result statuses remain textual and come from the report's printed ranges.
@@ -71,6 +83,8 @@ The primary user is an adult patient who receives a PDF, scan, or photo of a lab
 - Never silently convert units. Do not compare trends across units. If lab identity is absent or changes, explain that methods and ranges may differ and keep the comparison visibly qualified.
 - Pair every status with words and an icon; color alone cannot carry meaning.
 - Use “below the range on this report,” “within the range on this report,” or “above the range on this report.” Avoid labels like “healthy,” “dangerous,” or “organ severity.”
+- Introduce the plain-language meaning before optional technical context. Define a supported abbreviation or unit on first use; do not guess meanings for unfamiliar abbreviations, units, or flags.
+- Keep “what the test measures” separate from “what this result means for this person.” The app can explain the former and report the printed range; a clinician interprets the result in the person’s context.
 - Do not provide an overall health score. An explanation describes what a marker measures and why a clinician may consider it with other information; it does not infer a condition from a result.
 - Map only confirmed supported markers to systems using the authored catalog. Unknown or unconfirmed markers do not highlight a body region.
 - Label the 3D view “Systems related to these tests.” Do not use copy such as “problem area,” “damaged organ,” or “severity.”
@@ -103,6 +117,7 @@ The build must have a $0 runtime path: public GitHub repository, static hosting 
 ## Success criteria
 
 - A first-time user can upload the included synthetic report and understand the review screen without instructions.
+- A first-time reader can find what a supported test measures, the exact value/unit/range shown in their report, and the source line without needing to know medical abbreviations.
 - The complete demo can run from the included fictional report pair: confirm rows, focus kidney and liver systems, open their guides, and inspect range and trend views.
 - The sample-case button loads both demo reports and follows the same review and confirmation steps as a user upload.
 - The interface never presents an unconfirmed OCR value as a verified result.
@@ -117,3 +132,4 @@ The build must have a $0 runtime path: public GitHub repository, static hosting 
 - A 2–5 minute demo can show upload, confirmation, 3D system highlighting, explanation, charts, privacy behavior, and the project’s limits.
 - The demo follows one confirmed result from a 3D system selection to its result card and source line on the original report.
 - A user can print a concise visit brief without losing the original values, units, report-specific ranges, or source-page references.
+- In a short walkthrough using fictional data, at least 4 of 5 first-time readers can identify a selected test’s plain-language description, report value, printed range, and source page within two minutes without verbal coaching.

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** Use the available executing-plans or subagent-driven-development skill to implement this plan task by task. Steps use checkbox syntax for tracking.
 
-**Goal:** Build a free, client-only app that turns common lab reports into user-confirmed results, source-linked plain-language guides, an interactive 3D body-system map, useful charts, and clinician-visit questions.
+**Goal:** Build a free, client-only app that helps a non-specialist understand a common lab report: what supported tests measure, what the document says, where values came from, how matching results compare over time, and what questions to take to a clinician. Use the 3D body-system map and charts to make the confirmed report easier to explore.
 
 **Architecture:** A React/TypeScript/Vite static application processes documents in the browser. PDF.js extracts text or renders image-only PDF pages; Tesseract.js OCRs images locally; both retain word positions for source tracing. A deterministic parser creates candidate rows with source anchors; the user confirms them before the app classifies values against ranges printed in the report. A reviewed marker-to-body-system catalog drives a Three.js body map; selecting a system filters results, opens its source-linked guide, and lets the user follow each confirmed value back to its report row. Charts, exact “What changed” summaries for compatible reports, and a 2D accessible list complete the views.
 
@@ -37,7 +37,7 @@
 - src/app: app shell, routes or views, visual tokens, and global layout.
 - src/features/import: file selection, positioned PDF text extraction, local OCR, and progress/error states.
 - src/features/report: report types, deterministic extraction, source anchors and evidence panel, range status, user correction, and session state.
-- src/features/guides: authored marker explanations and source links.
+- src/features/guides: two-level plain-language marker explanations, term help for supported abbreviations/units/flags, and source links.
 - src/features/visualizations: result summaries, range plots, and cautious trend charts.
 - src/features/body-map: the Three.js scene, test-to-system mappings, selection behavior, and accessible 2D fallback.
 - src/features/visit-prep: question templates and print layout.
@@ -147,16 +147,22 @@
 **Files:**
 - Create: src/features/guides/markerGuide.ts
 - Create: src/data/markerGuides.en.ts
+- Create: src/data/terms.en.ts
 - Create: src/features/guides/GuideCard.tsx
+- Create: src/features/guides/TermHelp.tsx
 - Create: src/features/guides/markerGuides.test.ts
 
 **Interfaces:**
-- MarkerGuide contains canonicalKey, whatItMeasures, whyItMayBeOrdered, contextNotes, sourceLabel, sourceUrl, reviewedOn, and relatedSystemIds. relatedSystemIds is reviewed authored content, not model-generated inference.
+- MarkerGuide contains canonicalKey, plainName, simpleExplanation, whatItMeasures, whyItMayBeOrdered, contextNotes, sourceLabel, sourceUrl, reviewedOn, and relatedSystemIds. relatedSystemIds is reviewed authored content, not model-generated inference.
+- TermDefinition contains the exact supported abbreviation, unit, or report label, a plain-language explanation, and its source. Unknown terms return undefined and stay unexpanded.
 - getMarkerGuide(canonicalKey: string): MarkerGuide | undefined returns authored content only; it does not call a model or an API.
 
 - [ ] Cover a limited first set: hemoglobin, white blood cells, platelets, glucose, creatinine, eGFR, ALT, total cholesterol, LDL, HDL, and HbA1c.
+- [ ] Add explanations only for abbreviations and units present in the supported guides and demo reports; preserve each report’s original unit and never convert it.
 - [ ] Write short explanations in neutral language; say what a test measures and that the clinician interprets it with history and other results.
+- [ ] Default each guide to a one-sentence everyday explanation and make longer context an explicit “More context” action.
 - [ ] Link each entry to the relevant MedlinePlus page; paraphrase in original wording and keep source/version review dates.
+- [ ] Add tests that known terms resolve to reviewed definitions and unknown abbreviations/units render without a guessed expansion.
 - [ ] Write the failing tests getMarkerGuide_returnsKnownAuthoredEntry, getMarkerGuide_returnsUndefinedForUnknownMarker, and markerGuides_haveSourceAndReviewDate; assert no guide is invented for an unsupported marker and all shipped entries have a source URL and review date.
 - [ ] Render “No guide yet” for unknown markers instead of generating an explanation.
 
@@ -251,6 +257,7 @@
 - [ ] Capture a screenshot of the results view with the body map and confirmed results side by side, plus a screenshot of the equivalent 2D system list.
 - [ ] Capture an evidence-path screenshot showing a selected 3D system, its confirmed result card, and the matching source row highlighted in the local report preview.
 - [ ] Record a 2–5 minute demo: open the fictional report pair, verify OCR, correct one field, select kidney and liver associations in the 3D map, show the linked result count and printed-range status, open a result’s highlighted source row, show a compatible “What changed” card, inspect range and trend views, print the visit brief, clear data, and explain the map’s limits.
+- [ ] Run a five-person comprehension walkthrough using fictional reports only. Ask each person to find what one test measures, its reported value/unit/range, the source page, and one question for a clinician. Record where people hesitate and fix the most common wording/navigation issue; do not collect personal health information or present this as clinical validation.
 - [ ] Complete all seven event submission items and submit before Dec 19, 2026, 1:30 PM IST.
 
 ## Suggested Build Schedule

@@ -1,8 +1,8 @@
 # LabSimplify
 
-**Make lab results easier to understand.**
+**Understand what your lab report says.**
 
-LabSimplify is a planned, free, browser-based educational tool for turning a lab report into confirmed, readable results, a 3D body-system explorer, visualizations, and questions a person can take to a clinician.
+LabSimplify is a planned, free, browser-based tool that explains common lab reports in plain language and lets people explore values visually. Each result keeps the original wording, unit, printed range, and source location, so people can see what the report says, what a test measures, and what they may want to ask a clinician.
 
 > **Project status: planning.** This public repository currently contains the product brief and implementation plan. The app has not been built yet.
 
@@ -10,12 +10,14 @@ LabSimplify is a planned, free, browser-based educational tool for turning a lab
 
 - Open the one-click fictional sample case or import a PDF/image report in the browser.
 - Extract text locally, then ask the user to verify every detected test, value, unit, and reference range before showing an explanation.
-- Explain a small set of common lab markers using a locally stored, source-linked glossary.
+- Explain common test abbreviations, units, report flags, and markers with a locally stored, source-linked glossary. Use simple language first and let people open more context when they want it.
 - Show each confirmed value against the reference range printed on that report.
-- Highlight the body system associated with a confirmed marker in an interactive 3D atlas. This shows a test association, not a diagnosis or an organ condition.
+- Highlight the body system associated with a confirmed marker in an interactive 3D atlas, then let people follow the selection to the result and its source line.
 - Follow a result back to its exact source line on the uploaded report, with the matching page region highlighted when available.
 - Compare compatible reports with a plain “what changed” card showing dates, values, units, and arithmetic differences without calling a change better or worse.
 - Make a printable visit-preparation brief with confirmed values, their source pages, and neutral questions for a healthcare professional.
+
+The goal is for a first-time reader to understand what a test measures, what their own report states, where the displayed value came from, and what questions they could take to a clinician.
 
 The first version will focus on common blood-test panels. It will not interpret X-rays or MRIs, diagnose conditions, recommend treatment, or generate an overall health score. The body view will have a keyboard-accessible 2D list fallback and will not label an organ as diseased based on a lab result. A Hindi interface and glossary are a stretch goal, contingent on human review of the translations.
 
