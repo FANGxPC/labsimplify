@@ -5,6 +5,7 @@ import {
   Sparkles, Upload, X,
 } from 'lucide-react';
 import type { ExtractProgress } from '../features/import/extractDocument';
+import { getSupportedFileMimeType } from '../features/import/fileTypes';
 import { getRangeStatus, systemForMarker, type BodySystemId, type LabResult, type MarkerGuide, type RangeStatus, type ReportVisit } from '../features/report/model';
 import { markerGuides, systemNames } from '../data/markerGuides.en';
 import { TermHelp } from '../features/guides/TermHelp';
@@ -264,8 +265,9 @@ export function App() {
     try {
       const { extractDocument } = await import('../features/import/extractDocument');
       const report = await extractDocument(file, setProgress);
-      report.sourceUrl = URL.createObjectURL(file);
-      report.sourceMimeType = file.type || (file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg');
+      report.sourceMimeType = getSupportedFileMimeType(file);
+      const previewFile = report.sourceMimeType && report.sourceMimeType !== file.type ? new Blob([file], { type: report.sourceMimeType }) : file;
+      report.sourceUrl = URL.createObjectURL(previewFile);
       objectUrls.current.push(report.sourceUrl);
       setReports((current) => [...current, report]);
       setSelectedResultId(report.results[0]?.id ?? '');

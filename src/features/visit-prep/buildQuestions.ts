@@ -11,6 +11,9 @@ export function buildQuestions(results: LabResult[]): string[] {
     if (flag) {
       return [`My report marks ${result.originalLabel} as ${flag.label}. How should I understand this result alongside my health history and other results?`];
     }
+    if (result.reportFlag) {
+      return [`My report has a “${result.reportFlag}” mark beside ${result.originalLabel}. What does that mark mean on this report?`];
+    }
 
     const status = getRangeStatus(result);
     if (status === 'above' || status === 'below') {

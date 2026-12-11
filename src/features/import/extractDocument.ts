@@ -1,6 +1,7 @@
 import { createWorker, OEM } from 'tesseract.js';
 import { getDocument, GlobalWorkerOptions, type PageViewport } from 'pdfjs-dist';
 import type { LabResult, ReportVisit, SourceBox, SourceKind } from '../report/model';
+import { getSupportedFileMimeType } from './fileTypes';
 
 export interface ExtractProgress {
   message: string;
@@ -201,7 +202,7 @@ function canonicalize(label: string): string | undefined {
 
 function parseRows(pages: ExtractedPage[], reportId: string): LabResult[] {
   const rows: LabResult[] = [];
-  const rowPattern = /^([A-Za-z][A-Za-z0-9 ()/%-]{1,42}?)\s+([<>]?\s*\d+(?:[.,]\d+)?)\s*([A-Za-z%µμ/0-9^._-]+)\s+(?:(?:ref(?:erence)?(?:\s+(?:interval|range))?\s*:?\s*))?([<>]?\s*\d+(?:[.,]\d+)?)\s*(?:-|–|—|to)\s*([<>]?\s*\d+(?:[.,]\d+)?)(?:\s+(H|L|High|Low))?$/i;
+  const rowPattern = /^([A-Za-z][A-Za-z0-9 ()/%-]{1,42}?)\s+([<>]?\s*\d+(?:[.,]\d+)?)\s*([A-Za-z%µμ/0-9^._-]+)\s+(?:(?:ref(?:erence)?(?:\s+(?:interval|range))?\s*:?\s*))?([<>]?\s*\d+(?:[.,]\d+)?)\s*(?:-|–|—|to)\s*([<>]?\s*\d+(?:[.,]\d+)?)(?:\s+([A-Za-z][A-Za-z0-9*]{0,7}|[!*#†‡]{1,3}|[↑↓]))?$/i;
   for (const page of pages) {
     for (const line of page.text.split(/\r?\n/).map((entry) => entry.trim()).filter(Boolean)) {
       const sourceLine = line.replace(/\s+/g, ' ');
@@ -234,9 +235,10 @@ function parseRows(pages: ExtractedPage[], reportId: string): LabResult[] {
 
 export async function extractDocument(file: File, onProgress: (progress: ExtractProgress) => void): Promise<ReportVisit> {
   if (file.size > MAX_FILE_BYTES) throw new Error('This file is over 15 MB. Choose a smaller report or add the rows manually. The file has not been uploaded.');
-  const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
-  const isImage = /^image\/(jpeg|png|webp)$/i.test(file.type);
-  if (!isPdf && !isImage) throw new Error('Choose a PDF, JPG, PNG, or WebP report. The file has not been uploaded.');
+  if (!file.size) throw new Error('This file is empty. Choose another PDF or image, or add the rows manually. The file has not been uploaded.');
+  const mimeType = getSupportedFileMimeType(file);
+  if (!mimeType) throw new Error('Choose a PDF, JPG, PNG, or WebP report. The file has not been uploaded.');
+  const isPdf = mimeType === 'application/pdf';
   onProgress({ message: 'Opening the document in this browser', percent: 2 });
   const pages = isPdf ? await readPdf(file, onProgress) : [await readImage(file, 1, onProgress)];
   const id = `report-${Date.now()}`;
