@@ -18,9 +18,13 @@ VISITS = [
         "filename": "lab-report-visit-1.pdf",
         "rows": [
             ("Creatinine", "1.4", "mg/dL", "0.7", "1.3"),
+            ("eGFR", "92", "mL/min/1.73m2", "60", "120"),
             ("ALT", "56", "U/L", "7", "45"),
             ("Glucose", "92", "mg/dL", "70", "99"),
+            ("Hemoglobin", "13.5", "g/dL", "12.0", "16.0"),
             ("Hemoglobin A1C", "5.5", "%", "4.0", "5.6"),
+            ("WBC", "7.2", "K/uL", "4.0", "11.0"),
+            ("Platelets", "248", "K/uL", "150", "400"),
         ],
     },
     {
@@ -28,9 +32,13 @@ VISITS = [
         "filename": "lab-report-visit-2-scan.pdf",
         "rows": [
             ("Creatinine", "1.3", "mg/dL", "0.7", "1.3"),
+            ("eGFR", "91", "mL/min/1.73m2", "60", "120"),
             ("ALT", "49", "U/L", "7", "45"),
             ("Glucose", "104", "mg/dL", "70", "99"),
+            ("Hemoglobin", "13.4", "g/dL", "12.0", "16.0"),
             ("Hemoglobin A1C", "5.7", "%", "4.0", "5.6"),
+            ("WBC", "7.4", "K/uL", "4.0", "11.0"),
+            ("Platelets", "251", "K/uL", "150", "400"),
         ],
     },
 ]
@@ -136,11 +144,12 @@ def draw_scan_image(path: Path, visit: dict) -> None:
     draw.text((1100, table_top - 4), "REFERENCE INTERVAL", font=small, fill="#516a60")
 
     y = table_top + 102
+    row_step = min(134, int(800 / max(len(visit["rows"]), 4)))
     for name, value, unit, low, high in visit["rows"]:
         line = f"{name}      {value} {unit}      Reference interval: {low} - {high}"
         draw.text((108, y), line, font=row_font, fill="#263b37")
         draw.line((100, y + 58, 1500, y + 58), fill="#dce3dc", width=2)
-        y += 134
+        y += row_step
 
     draw.rounded_rectangle((90, 1715, 1510, 1940), radius=15, fill="#f3eee5", outline="#e4d4bc", width=2)
     draw.text((128, 1750), "FICTIONAL DEMO DATA", font=banner, fill="#895e32")

@@ -2,7 +2,7 @@
 
 **Understand the page. Know what to ask.**
 
-LabSimplify is a free, browser-only prototype that helps people read common lab reports. It turns supported PDF or image rows into editable, user-confirmed results, explains a small set of common tests in plain language, shows each value against the interval printed on its report, and connects selected tests to an illustrative 3D body-system map.
+LabSimplify is a free, browser-only prototype that helps people read common lab reports. It turns supported PDF or image rows into editable, user-confirmed results, explains eight common tests in plain language, shows each value against the interval printed on its report, and connects selected tests to an illustrative 3D body-system map.
 
 > **Hackathon prototype.** This is an educational and appointment-preparation project. It does not diagnose, recommend treatment, or decide what a result means for an individual. It is not clinically validated.
 
@@ -12,7 +12,7 @@ Use the fictional case to see a selectable-text PDF and a scanned PDF pass throu
 
 After reviewing the rows, the prototype can:
 
-- Explain creatinine, ALT, glucose, and Hemoglobin A1C with short source-linked guides.
+- Explain creatinine, eGFR, ALT, glucose, Hemoglobin, Hemoglobin A1C, white blood cell count, and platelet count with short source-linked guides.
 - Show the exact value, unit, printed interval, status, source quote, page number, and original page preview.
 - Filter confirmed results by associated body system in a manually rotatable Three.js scene, with an always-visible button list for equivalent navigation.
 - Compare dated visits and show later-minus-earlier arithmetic only when test, unit, date, and known lab identity meet the comparison rules.
@@ -56,7 +56,7 @@ python3 tools/generate_demo_reports.py
 - Selectable PDF text with PDF.js. Pages without usable text and image files use locally bundled Tesseract.js OCR.
 - Deterministic extraction of rows with numeric values, units, and a two-sided printed interval. OCR and parser output is unconfirmed until the user reviews it.
 - Manual row entry for documents or tests that are not recognized.
-- English explanations for four markers: creatinine, ALT, glucose, and Hemoglobin A1C.
+- English explanations for eight markers: creatinine, eGFR, ALT, glucose, Hemoglobin, Hemoglobin A1C, white blood cell count, and platelet count.
 - Statuses based only on the confirmed report interval: below, within, above, or needs review.
 
 The parser is intentionally narrow. It can miss unusual layouts, flags, non-numeric results, one-sided intervals, or locale-specific date formats. A missing or ambiguous date should be set or corrected in review. If a test is unsupported, use the visible manual-entry path and confirm the source details yourself. A displayed range status describes the report, not a diagnosis.

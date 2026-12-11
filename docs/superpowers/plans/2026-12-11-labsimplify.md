@@ -163,7 +163,7 @@
 - TermDefinition contains the exact supported abbreviation, unit, or report label, a plain-language explanation, and its source. Unknown terms return undefined and stay unexpanded.
 - getMarkerGuide(canonicalKey: string): MarkerGuide | undefined returns authored content only; it does not call a model or an API.
 
-- [ ] Cover a limited first set: hemoglobin, white blood cells, platelets, glucose, creatinine, eGFR, ALT, total cholesterol, LDL, HDL, and HbA1c.
+- [x] Cover the first eight source-linked markers: hemoglobin, white blood cells, platelets, glucose, creatinine, eGFR, ALT, and HbA1c. Cholesterol guides remain future scope.
 - [ ] Add explanations only for abbreviations and units present in the supported guides and demo reports; preserve each report’s original unit and never convert it.
 - [ ] Write short explanations in neutral language; say what a test measures and that the clinician interprets it with history and other results.
 - [ ] Default each guide to a one-sentence everyday explanation and make longer context an explicit “More context” action.

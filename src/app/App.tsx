@@ -172,12 +172,17 @@ export function App() {
   const [progress, setProgress] = useState<ExtractProgress | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const chooseSystem = useCallback((system: BodySystemId) => setSelectedSystem(system), []);
   const allResults = useMemo(() => reports.flatMap((report) => report.results), [reports]);
   const latest = useMemo(() => [...reports].sort((a, b) => a.date.localeCompare(b.date)).at(-1), [reports]);
   const latestResults = latest?.results ?? [];
   const selectedResult = allResults.find((result) => result.id === selectedResultId) ?? latestResults[0];
   const selectedSystemRows = latestResults.filter((result) => result.confirmed && (selectedSystem === 'other' || systemForMarker(result.canonicalKey) === selectedSystem));
+  const selectedGuideResult = selectedSystemRows.find((result) => result.id === selectedResultId) ?? selectedSystemRows[0];
+  const chooseSystem = useCallback((system: BodySystemId) => {
+    setSelectedSystem(system);
+    const nextResult = latestResults.find((result) => result.confirmed && (system === 'other' || systemForMarker(result.canonicalKey) === system));
+    if (nextResult) setSelectedResultId(nextResult.id);
+  }, [latestResults]);
   const confirmedLatest = latestResults.filter((result) => result.confirmed);
   const counts = useMemo(() => {
     const map: Partial<Record<BodySystemId, number>> = {};
@@ -374,7 +379,7 @@ export function App() {
             <div className="summary-strip"><div className="summary-intro"><strong>Latest report</strong><span>Statuses use this report’s printed intervals.</span></div>{(['above', 'within', 'below', 'needs-review'] as RangeStatus[]).map((status) => <div className={`summary-item sum-${status}`} key={status}><strong>{confirmedLatest.filter((result) => getRangeStatus(result) === status).length}</strong><span>{status === 'needs-review' ? 'Needs review' : statusText[status].replace(' report range', '')}</span></div>)}</div>
             <div className="overview-grid">
               <section className="map-card" aria-labelledby="map-title"><div className="card-section-head"><div><div className="eyebrow"><span className="eyebrow-rule" /> EXPLORE ASSOCIATED SYSTEMS</div><h2 id="map-title">Where these tests connect.</h2></div><span className="map-badge"><span className="live-dot" /> Interactive 3D</span></div><Suspense fallback={<div className="body-map-loading">Loading the system map…</div>}><BodyMap selectedSystem={selectedSystem} onSelect={chooseSystem} counts={counts} /></Suspense><div className="system-explainer"><div className="system-explainer-icon"><Activity size={17} /></div><div><strong>{systemNames[selectedSystem] ?? 'Body system'}</strong><span>{selectedSystemRows.length ? `${selectedSystemRows.length} confirmed test${selectedSystemRows.length === 1 ? '' : 's'} in the latest report ${selectedSystemRows.length === 1 ? 'is' : 'are'} associated with this system.` : 'No confirmed supported tests in the latest report are linked to this system.'}</span></div></div></section>
-              <section className="results-list-card" aria-labelledby="results-title"><div className="card-section-head results-head"><div><div className="eyebrow"><span className="eyebrow-rule" /> CONFIRMED RESULTS</div><h2 id="results-title">{selectedSystem === 'other' ? 'All test rows' : `${systemNames[selectedSystem]} tests`}</h2></div><span className="subtle-count">{selectedSystemRows.length} shown · {confirmedLatest.length} total</span></div><div className="result-list">{selectedSystemRows.map((result) => <ResultCard key={result.id} result={result} selected={selectedResult?.id === result.id} onClick={() => selectResult(result)} />)}{!selectedSystemRows.length && <div className="empty-copy">No confirmed results are linked to this system in the latest report. Choose another system or All tests.</div>}</div>{selectedResult && <GuidePanel result={selectedResult} reports={reports} />}</section>
+              <section className="results-list-card" aria-labelledby="results-title"><div className="card-section-head results-head"><div><div className="eyebrow"><span className="eyebrow-rule" /> CONFIRMED RESULTS</div><h2 id="results-title">{selectedSystem === 'other' ? 'All test rows' : `${systemNames[selectedSystem]} tests`}</h2></div><span className="subtle-count">{selectedSystemRows.length} shown · {confirmedLatest.length} total</span></div><div className="result-list">{selectedSystemRows.map((result) => <ResultCard key={result.id} result={result} selected={selectedResult?.id === result.id} onClick={() => selectResult(result)} />)}{!selectedSystemRows.length && <div className="empty-copy">No confirmed results are linked to this system in the latest report. Choose another system or All tests.</div>}</div>{selectedGuideResult && <GuidePanel result={selectedGuideResult} reports={reports} />}</section>
             </div>
           </>}
           {tab === 'compare' && selectedResult && <ComparePanel reports={reports} selectedResult={selectedResult} selectedResultId={selectedResult.id} onSelectResult={selectResult} />}

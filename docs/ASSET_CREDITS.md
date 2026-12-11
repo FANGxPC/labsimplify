@@ -15,6 +15,10 @@ Marker guide text is original paraphrase and links to:
 - [MedlinePlus ALT Blood Test](https://medlineplus.gov/lab-tests/alt-blood-test/)
 - [MedlinePlus Blood Glucose Test](https://medlineplus.gov/lab-tests/blood-glucose-test/)
 - [MedlinePlus Hemoglobin A1C Test](https://medlineplus.gov/lab-tests/hemoglobin-a1c-hba1c-test/)
+- [MedlinePlus Estimated Glomerular Filtration Rate (eGFR) and GFR Tests](https://medlineplus.gov/lab-tests/estimated-glomerular-filtration-rate-egfr-and-gfr-tests/)
+- [MedlinePlus Hemoglobin Test](https://medlineplus.gov/lab-tests/hemoglobin-test/)
+- [MedlinePlus White Blood Count (WBC)](https://medlineplus.gov/lab-tests/white-blood-count-wbc/)
+- [MedlinePlus Platelet Tests](https://medlineplus.gov/lab-tests/platelet-tests/)
 
 No external patient data, medical-image dataset, hosted model, or third-party 3D asset is used.
 

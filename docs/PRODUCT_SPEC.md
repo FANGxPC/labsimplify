@@ -1,6 +1,6 @@
 # LabSimplify Product Brief
 
-> **Prototype status, Dec 11, 2026:** the current branch implements local PDF/image intake, row review and correction, exact-match source-row outlines, four source-linked marker explanations, report-specific range views, a simple 3D system map, compatible visit comparison, and a printable visit brief. The app and public deployment are still in progress. Current limits include a narrow deterministic parser and no user-comprehension study. See the current implementation details in [README.md](../README.md).
+> **Prototype status, Dec 11, 2026:** the current branch implements local PDF/image intake, row review and correction, exact-match source-row outlines, eight source-linked marker explanations, report-specific range views, a simple 3D system map, compatible visit comparison, and a printable visit brief. The app and public deployment are still in progress. Current limits include a narrow deterministic parser and no user-comprehension study. See the current implementation details in [README.md](../README.md).
 
 ## Goal
 
@@ -36,7 +36,7 @@ Every screen should help answer four everyday questions: **What is this test? Wh
 ## Demonstration centerpiece
 
 - Start with a one-click sample case containing a pair of fictional reports so the complete walkthrough works without a personal medical document or account setup. Mark the sample values and reference intervals as fictional demo data.
-- After the user confirms the extracted rows, show the readable results and body-system explorer together. The sample includes creatinine and ALT rows outside their respective sample-report ranges, so the kidney and liver regions are easy to find in the 3D view.
+- After the user confirms the extracted rows, show the readable results and body-system explorer together. The eight-row sample covers kidney, liver, glucose, and blood guides; creatinine and ALT are outside their respective sample-report ranges, so the kidney and liver regions are easy to find in the 3D view.
 - Selecting a system filters to its confirmed linked test, shows its count and exact report-range status in text, and opens its plain-language guide. Keep the original value, unit, printed range, and source line visible in the result details.
 - Selecting one of those result cards opens the exact row in its synthetic report PDF; the selected source line is outlined to demonstrate where the extracted value came from.
 - The same two fictional report dates demonstrate a range-position view, a trend chart, and a “What changed” card for matching tests. The card shows the arithmetic and units only; it never says that a result is improving or worsening. If values are not comparable, explain why and omit the calculated difference.
@@ -63,7 +63,7 @@ Every screen should help answer four everyday questions: **What is this test? Wh
 - A range-position visual for numeric values with a complete numeric interval.
 - A trend chart for matching tests with matching units and dates; show a caution or refuse comparison when the report source or comparability is uncertain.
 - A “What changed” comparison card with exact dates, values, units, and the numeric difference (later value minus earlier value) only for confirmed, matching tests with the same unit and known matching report source. Otherwise explain why no difference is calculated.
-- Two fictional, visibly watermarked sample reports with different dates and compatible test names and units for demonstrating a cautious trend; all sample intervals are explicitly labeled fictional.
+- Two fictional, visibly watermarked, eight-row sample reports with different dates and compatible test names and units for demonstrating all eight guides and a cautious trend; all sample intervals are explicitly labeled fictional.
 - A print-friendly visit-preparation brief with selected confirmed values, report-specific status and range, source page references, compatible comparison details, and neutral question prompts.
 - English first. A Hindi interface and glossary are a stretch goal that ships only after fluent human review; no automatic translation of safety-related explanations.
 - Synthetic sample documents and test data only.
