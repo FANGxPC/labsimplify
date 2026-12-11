@@ -19,6 +19,9 @@ Marker guide text is original paraphrase and links to:
 - [MedlinePlus Hemoglobin Test](https://medlineplus.gov/lab-tests/hemoglobin-test/)
 - [MedlinePlus White Blood Count (WBC)](https://medlineplus.gov/lab-tests/white-blood-count-wbc/)
 - [MedlinePlus Platelet Tests](https://medlineplus.gov/lab-tests/platelet-tests/)
+- [MedlinePlus Total Cholesterol](https://medlineplus.gov/ency/article/007813.htm)
+- [MedlinePlus LDL Test](https://medlineplus.gov/ency/article/007811.htm)
+- [MedlinePlus HDL Test](https://medlineplus.gov/ency/article/007810.htm)
 
 No external patient data, medical-image dataset, hosted model, or third-party 3D asset is used.
 

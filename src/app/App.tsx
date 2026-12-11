@@ -35,6 +35,9 @@ function canonicalize(label: string) {
   if (['hemoglobin', 'haemoglobin', 'hgb'].includes(key)) return 'hemoglobin';
   if (['wbc', 'whitebloodcells', 'whitebloodcellcount'].includes(key)) return 'wbc';
   if (['platelets', 'plateletcount'].includes(key)) return 'platelets';
+  if (['totalcholesterol', 'cholesteroltotal'].includes(key)) return 'total-cholesterol';
+  if (['ldl', 'ldlcholesterol'].includes(key)) return 'ldl';
+  if (['hdl', 'hdlcholesterol'].includes(key)) return 'hdl';
   return undefined;
 }
 
@@ -114,6 +117,9 @@ function GuidePanel({ result, reports }: { result: LabResult; reports: ReportVis
 
 function ComparePanel({ reports, selectedResult, selectedResultId, onSelectResult }: { reports: ReportVisit[]; selectedResult: LabResult; selectedResultId: string; onSelectResult: (result: LabResult) => void }) {
   const visits = [...reports].sort((a, b) => a.date.localeCompare(b.date));
+  const markerIdentity = (row: LabResult) => row.canonicalKey ?? row.originalLabel.toLowerCase().trim();
+  const compareOptions = (visits.at(-1)?.results ?? []).filter((row, index, all) => all.findIndex((item) => markerIdentity(item) === markerIdentity(row)) === index);
+  const selectedOption = compareOptions.find((row) => markerIdentity(row) === markerIdentity(selectedResult)) ?? compareOptions[0];
   const selectedLabel = selectedResult.originalLabel.toLowerCase().trim();
   const sameMarker = visits.map((report) => ({ report, result: report.results.find((row) => selectedResult.canonicalKey ? row.canonicalKey === selectedResult.canonicalKey : row.originalLabel.toLowerCase().trim() === selectedLabel) })).filter((item): item is { report: ReportVisit; result: LabResult } => Boolean(item.result));
   const knownLab = visits.length > 0 && visits[0].labName !== 'Lab name not recognized' && visits.every((report) => report.labName === visits[0].labName);
@@ -130,7 +136,7 @@ function ComparePanel({ reports, selectedResult, selectedResultId, onSelectResul
       <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-rule" /> REPORT TO REPORT</div><h2 id="compare-title">See how the same test was recorded.</h2><p>Only matching test names, units, dates, and a known shared lab are compared.</p></div><span className="compare-count">{reports.length} reports</span></div>
       <div className="compare-layout">
         <div className="compare-main">
-          <div className="compare-select-row"><label htmlFor="compare-test">Choose a test</label><select id="compare-test" value={selectedResultId} onChange={(event) => { const row = reports.flatMap((report) => report.results).find((item) => item.id === event.target.value); if (row) onSelectResult(row); }}>{reports.flatMap((report) => report.results).filter((row, index, all) => all.findIndex((item) => (item.canonicalKey ?? item.originalLabel.toLowerCase().trim()) === (row.canonicalKey ?? row.originalLabel.toLowerCase().trim())) === index).map((row) => <option key={row.id} value={row.id}>{row.originalLabel}</option>)}</select></div>
+          <div className="compare-select-row"><label htmlFor="compare-test">Choose a test</label><select id="compare-test" value={selectedOption?.id ?? selectedResultId} onChange={(event) => { const row = compareOptions.find((item) => item.id === event.target.value); if (row) onSelectResult(row); }}>{compareOptions.map((row) => <option key={row.id} value={row.id}>{row.originalLabel}</option>)}</select></div>
           {comparable && difference !== undefined ? (
             <article className="change-card"><div className="change-card-top"><span><Activity size={16} /> WHAT CHANGED</span><span>{last?.result.unit}</span></div><div className="change-values"><div><small>{formatDate(first?.report.date ?? '')}</small><strong>{first?.result.valueText} <i>{first?.result.unit}</i></strong><StatusPill status={getRangeStatus(first!.result)} /></div><span className="change-arrow">→</span><div><small>{formatDate(last?.report.date ?? '')}</small><strong>{last?.result.valueText} <i>{last?.result.unit}</i></strong><StatusPill status={getRangeStatus(last!.result)} /></div></div><div className="change-delta"><span>Later minus earlier</span><strong>{difference > 0 ? '+' : ''}{Number(difference.toFixed(3))} {last?.result.unit}</strong></div><p>This is arithmetic between reported values. It does not say whether the change is good or bad.</p></article>
           ) : <div className="compare-not-ready"><CircleHelp size={17} /><div><strong>We can’t compare this test yet.</strong><span>{sameMarker.length < 2 ? 'Add another dated report with the same test.' : !sameUnit ? 'The units do not match across reports.' : !knownLab ? 'The lab name is missing or differs across reports.' : !distinctDates ? 'Each report needs a different date.' : 'A numeric value or report date is missing.'}</span></div></div>}

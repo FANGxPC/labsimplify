@@ -12,7 +12,7 @@
 - **Primary track:** Biology & Healthcare.
 - **Secondary fit:** Open Innovation.
 - **Category fit:** Social Impact.
-- **STEM in the current build:** PDF text extraction, local OCR and page rendering, deterministic pattern matching, comparison against report-printed intervals, compatible time-series arithmetic, eight source-linked marker guides, and interactive 3D rendering.
+- **STEM in the current build:** PDF text extraction, local OCR and page rendering, deterministic pattern matching, comparison against report-printed intervals, compatible time-series arithmetic, eleven source-linked marker guides across five body systems, and interactive 3D rendering.
 - **Technology & AI Innovation:** the current app uses local OCR and authored rules. It does not have a generative medical model or diagnostic AI.
 - **AR/VR:** not claimed. A Three.js 3D scene alone is not an AR/VR experience.
 
@@ -21,7 +21,7 @@
 1. Start the fictional case. A selectable-text PDF and a raster-only scan pass through the same in-browser import flow.
 2. Review and correct test names, values, units, dates, and printed ranges. Rows stay unconfirmed until a user confirms them.
 3. Explore the confirmed values against the report’s own intervals and open the source quote and original PDF page preview. The preview outlines the matched row only when the normalized source text maps uniquely to a positioned line.
-4. Select kidney, liver, glucose, blood, or circulation links in a rotatable, schematic 3D figure. The expanded sample now includes eGFR, hemoglobin, WBC, and platelets, so the Blood and Kidney views show multiple confirmed markers. The system button list provides the same navigation and remains available for keyboard use.
+4. Select kidney, liver, glucose, blood, or circulation links in a rotatable, schematic 3D figure. The eleven-row sample includes eGFR, hemoglobin, WBC, platelets, total cholesterol, HDL, and LDL, so all five system views contain confirmed markers. The system button list provides the same navigation and remains available for keyboard use.
 5. Compare two fictional reports, see matching values plotted by date, and view exact later-minus-earlier arithmetic when the test, units, dates, and known lab match.
 6. Prepare and print a visit brief containing selected report values and neutral questions.
 

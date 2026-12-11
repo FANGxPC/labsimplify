@@ -14,13 +14,13 @@ The browser reads selectable PDF text locally or uses bundled OCR for image-only
 
 LabSimplify is free and does not use an account, paid API, hosted AI, or report-upload server. It is for education and appointment preparation. It does not diagnose, recommend treatment, or decide what a result means for an individual.
 
-All bundled sample reports and their values and intervals are fictional. The current guide covers eight markers: creatinine, eGFR, ALT, glucose, hemoglobin, Hemoglobin A1C, white blood cell count, and platelets. The body figure is an illustrative association guide, not a clinical anatomy model. The source view shows the exact quoted line and original page preview, with an outline only when normalized text matches one positioned PDF-text or OCR line uniquely.
+All bundled sample reports and their values and intervals are fictional. The current guide covers eleven markers: creatinine, eGFR, ALT, glucose, hemoglobin, Hemoglobin A1C, white blood cell count, platelets, total cholesterol, HDL, and LDL. The body figure is an illustrative association guide, not a clinical anatomy model. The source view shows the exact quoted line and original page preview, with an outline only when normalized text matches one positioned PDF-text or OCR line uniquely.
 
 ## 3. Technical implementation
 
 The static React/TypeScript/Vite app extracts text and renders PDF pages using PDF.js 6.5.438. Tesseract.js 7.0.0 with a locally bundled English LSTM model reads image-only scans in the browser. A deterministic pattern parser proposes common numeric rows, and the user must confirm or correct every included row before statuses, charts, or summaries use it. Range status uses only the bounds printed on that report; no universal ranges or unit conversion are added.
 
-Eight authored marker guides link to MedlinePlus references. A Three.js 0.187.0 schematic scene maps confirmed supported markers to authored body-system associations. Recharts 3.11.3 displays compatible report values. Comparisons require matching tests, units, dates, and a shared known lab name; the card reports arithmetic only and avoids a better/worse judgment. The site is static; there is no report-processing backend or hosted model.
+Eleven authored marker guides link to MedlinePlus references. A Three.js 0.187.0 schematic scene maps confirmed supported markers to authored body-system associations. Recharts 3.11.3 displays compatible report values. Comparisons require matching tests, units, dates, and a shared known lab name; the card reports arithmetic only and avoids a better/worse judgment. The site is static; there is no report-processing backend or hosted model.
 
 See [README](../README.md), [privacy notes](PRIVACY.md), [asset credits](ASSET_CREDITS.md), and [third-party notices](THIRD_PARTY_NOTICES.md) for the complete stack, limits, and actual acknowledgments.
 
@@ -47,7 +47,7 @@ See [README](../README.md), [privacy notes](PRIVACY.md), [asset credits](ASSET_C
 - **PDF processing:** PDF.js 6.5.438, Apache-2.0.
 - **OCR:** Tesseract.js 7.0.0 and Tesseract.js Core 7.0.0, Apache-2.0; English model data package `@tesseract.js-data/eng` 1.0.0, MIT.
 - **UI and visualization:** React 19.3.1 and Recharts 3.11.3, MIT; Three.js 0.187.0, MIT; Lucide React 1.89.0, ISC; Vite 8.4.2, MIT; TypeScript 5.9.3, Apache-2.0.
-- **Medical information references:** MedlinePlus pages for creatinine, eGFR, ALT, blood glucose, hemoglobin, WBC, platelet tests, and Hemoglobin A1C. Explanations are original paraphrases with links.
+- **Medical information references:** MedlinePlus pages for creatinine, eGFR, ALT, blood glucose, hemoglobin, WBC, platelet tests, Hemoglobin A1C, total cholesterol, LDL, and HDL. Explanations are original paraphrases with links.
 - **Sample data:** two original, visibly fictional report files generated with ReportLab 5.1.0 and Pillow 12.3.0. They contain no real patient information.
 - **3D assets and datasets:** no external model assets, patient data, medical-image dataset, or third-party dataset. The body illustration is original Three.js geometry.
 - Full licensing details and local license files: [Third-party notices](THIRD_PARTY_NOTICES.md) and [Asset credits](ASSET_CREDITS.md).

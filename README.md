@@ -2,7 +2,7 @@
 
 **Understand the page. Know what to ask.**
 
-LabSimplify is a free, browser-only prototype that helps people read common lab reports. It turns supported PDF or image rows into editable, user-confirmed results, explains eight common tests in plain language, shows each value against the interval printed on its report, and connects selected tests to an illustrative 3D body-system map.
+LabSimplify is a free, browser-only prototype that helps people read common lab reports. It turns supported PDF or image rows into editable, user-confirmed results, explains eleven common tests in plain language, shows each value against the interval printed on its report, and connects selected tests to an illustrative 3D body-system map.
 
 > **Hackathon prototype.** This is an educational and appointment-preparation project. It does not diagnose, recommend treatment, or decide what a result means for an individual. It is not clinically validated.
 
@@ -12,7 +12,7 @@ Use the fictional case to see a selectable-text PDF and a scanned PDF pass throu
 
 After reviewing the rows, the prototype can:
 
-- Explain creatinine, eGFR, ALT, glucose, Hemoglobin, Hemoglobin A1C, white blood cell count, and platelet count with short source-linked guides.
+- Explain creatinine, eGFR, ALT, glucose, Hemoglobin, Hemoglobin A1C, white blood cell count, platelet count, total cholesterol, HDL, and LDL with short source-linked guides.
 - Show the exact value, unit, printed interval, status, source quote, page number, and original page preview.
 - Filter confirmed results by associated body system in a manually rotatable Three.js scene, with an always-visible button list for equivalent navigation.
 - Compare dated visits and show later-minus-earlier arithmetic only when test, unit, date, and known lab identity meet the comparison rules.
@@ -56,7 +56,7 @@ python3 tools/generate_demo_reports.py
 - Selectable PDF text with PDF.js. Pages without usable text and image files use locally bundled Tesseract.js OCR.
 - Deterministic extraction of rows with numeric values, units, and a two-sided printed interval. OCR and parser output is unconfirmed until the user reviews it.
 - Manual row entry for documents or tests that are not recognized.
-- English explanations for eight markers: creatinine, eGFR, ALT, glucose, Hemoglobin, Hemoglobin A1C, white blood cell count, and platelet count.
+- English explanations for eleven markers across Kidney, Liver, Glucose, Blood, and Circulation: creatinine, eGFR, ALT, glucose, Hemoglobin, Hemoglobin A1C, white blood cell count, platelet count, total cholesterol, HDL, and LDL.
 - Statuses based only on the confirmed report interval: below, within, above, or needs review.
 
 The parser is intentionally narrow. It can miss unusual layouts, flags, non-numeric results, one-sided intervals, or locale-specific date formats. A missing or ambiguous date should be set or corrected in review. If a test is unsupported, use the visible manual-entry path and confirm the source details yourself. A displayed range status describes the report, not a diagnosis.
@@ -81,7 +81,7 @@ Runtime dependencies and versions in this checkpoint:
 - Three.js 0.187.0 and Recharts 3.11.3 — MIT; Lucide React 1.89.0 — ISC.
 - ReportLab 5.1.0 and Pillow 12.3.0 are used only by the optional script that generates the fictional report fixtures. They are not browser runtime dependencies.
 
-Medical guide wording is original paraphrase based on these public MedlinePlus references: [Creatinine Test](https://medlineplus.gov/lab-tests/creatinine-test/), [ALT Blood Test](https://medlineplus.gov/lab-tests/alt-blood-test/), [Blood Glucose Test](https://medlineplus.gov/lab-tests/blood-glucose-test/), and [Hemoglobin A1C Test](https://medlineplus.gov/lab-tests/hemoglobin-a1c-hba1c-test/). The sample documents and body map are original project work; no external patient data, medical image, model asset, or dataset is used.
+Medical guide wording is original paraphrase based on public MedlinePlus references for all eleven supported markers, listed in [Asset credits](docs/ASSET_CREDITS.md). The sample documents and body map are original project work; no external patient data, medical image, model asset, or dataset is used.
 
 **AI-assisted development disclosure:** OpenAI Codex was used to help plan and implement this project. The app does not call a hosted AI model or send report data to an AI service.
 

@@ -25,6 +25,9 @@ VISITS = [
             ("Hemoglobin A1C", "5.5", "%", "4.0", "5.6"),
             ("WBC", "7.2", "K/uL", "4.0", "11.0"),
             ("Platelets", "248", "K/uL", "150", "400"),
+            ("Total Cholesterol", "184", "mg/dL", "140", "220"),
+            ("HDL Cholesterol", "52", "mg/dL", "40", "70"),
+            ("LDL Cholesterol", "110", "mg/dL", "60", "140"),
         ],
     },
     {
@@ -39,6 +42,9 @@ VISITS = [
             ("Hemoglobin A1C", "5.7", "%", "4.0", "5.6"),
             ("WBC", "7.4", "K/uL", "4.0", "11.0"),
             ("Platelets", "251", "K/uL", "150", "400"),
+            ("Total Cholesterol", "181", "mg/dL", "140", "220"),
+            ("HDL Cholesterol", "54", "mg/dL", "40", "70"),
+            ("LDL Cholesterol", "105", "mg/dL", "60", "140"),
         ],
     },
 ]
@@ -91,6 +97,7 @@ def draw_vector_report(path: Path, visit: dict) -> None:
     page.drawString(423, y, "REFERENCE INTERVAL")
 
     y -= 46
+    row_step = min(43, int(320 / max(len(visit["rows"]) - 1, 1)))
     for name, value, unit, low, high in visit["rows"]:
         page.setFillColorRGB(0.12, 0.22, 0.2)
         page.setFont("Helvetica", 11)
@@ -101,7 +108,7 @@ def draw_vector_report(path: Path, visit: dict) -> None:
         page.setFillColorRGB(0.87, 0.9, 0.87)
         page.setLineWidth(0.5)
         page.line(44, y - 15, page_width - 44, y - 15)
-        y -= 43
+        y -= row_step
 
     page.setFillColorRGB(0.37, 0.48, 0.43)
     page.setFont("Helvetica", 9)

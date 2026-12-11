@@ -193,6 +193,9 @@ function canonicalize(label: string): string | undefined {
   if (['hemoglobin', 'haemoglobin', 'hgb'].includes(key)) return 'hemoglobin';
   if (['wbc', 'whitebloodcells', 'whitebloodcellcount'].includes(key)) return 'wbc';
   if (['platelets', 'plateletcount'].includes(key)) return 'platelets';
+  if (['totalcholesterol', 'cholesteroltotal'].includes(key)) return 'total-cholesterol';
+  if (['ldl', 'ldlcholesterol'].includes(key)) return 'ldl';
+  if (['hdl', 'hdlcholesterol'].includes(key)) return 'hdl';
   return undefined;
 }
 

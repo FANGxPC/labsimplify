@@ -49,6 +49,24 @@ export const markerGuides: Record<string, MarkerGuide> = {
     moreContext: 'A platelet count measures the number of platelets. Platelet function tests are different: they look at how platelets work together to form clots. A clinician reads the count with other results and health information.',
     sourceLabel: 'MedlinePlus · Platelet Tests', sourceUrl: 'https://medlineplus.gov/lab-tests/platelet-tests/',
   },
+  'total-cholesterol': {
+    canonicalKey: 'total-cholesterol', plainName: 'Total cholesterol', systemId: 'circulation',
+    simpleExplanation: 'Total cholesterol is a combined measure of cholesterol in the blood, including LDL and HDL.',
+    moreContext: 'It is commonly measured with other blood fats in a lipid panel. A clinician considers the full panel and a person’s health history when interpreting it.',
+    sourceLabel: 'MedlinePlus · Total Cholesterol', sourceUrl: 'https://medlineplus.gov/ency/article/007813.htm',
+  },
+  ldl: {
+    canonicalKey: 'ldl', plainName: 'LDL cholesterol', systemId: 'circulation',
+    simpleExplanation: 'LDL is a type of cholesterol-carrying particle in the blood. This test measures how much LDL is in the sample.',
+    moreContext: 'LDL is often measured as part of a lipid panel. Its interpretation depends on other test results and personal health information; a number alone does not explain the cause of a result.',
+    sourceLabel: 'MedlinePlus · LDL Test', sourceUrl: 'https://medlineplus.gov/ency/article/007811.htm',
+  },
+  hdl: {
+    canonicalKey: 'hdl', plainName: 'HDL cholesterol', systemId: 'circulation',
+    simpleExplanation: 'HDL is a type of cholesterol-carrying particle measured in the blood. It helps carry LDL toward the liver for processing.',
+    moreContext: 'HDL is commonly measured with other blood fats in a lipid panel. A clinician interprets it with the other results and a person’s health history.',
+    sourceLabel: 'MedlinePlus · HDL Test', sourceUrl: 'https://medlineplus.gov/ency/article/007810.htm',
+  },
 };
 
 export const systemNames: Record<string, string> = {

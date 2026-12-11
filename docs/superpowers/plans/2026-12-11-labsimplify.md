@@ -163,7 +163,7 @@
 - TermDefinition contains the exact supported abbreviation, unit, or report label, a plain-language explanation, and its source. Unknown terms return undefined and stay unexpanded.
 - getMarkerGuide(canonicalKey: string): MarkerGuide | undefined returns authored content only; it does not call a model or an API.
 
-- [x] Cover the first eight source-linked markers: hemoglobin, white blood cells, platelets, glucose, creatinine, eGFR, ALT, and HbA1c. Cholesterol guides remain future scope.
+- [x] Cover eleven source-linked markers: hemoglobin, white blood cells, platelets, glucose, creatinine, eGFR, ALT, HbA1c, total cholesterol, HDL, and LDL.
 - [ ] Add explanations only for abbreviations and units present in the supported guides and demo reports; preserve each report’s original unit and never convert it.
 - [ ] Write short explanations in neutral language; say what a test measures and that the clinician interprets it with history and other results.
 - [ ] Default each guide to a one-sentence everyday explanation and make longer context an explicit “More context” action.
@@ -202,7 +202,7 @@
 - [ ] Write the failing tests bodySystemList_matchesMapSelections, bodyMap_usesListFallbackWithoutWebGL, and bodyMap_respectsReducedMotion; assert equal navigation, a usable non-WebGL state, and no automatic motion when reduced motion is preferred.
 - [ ] Select a low-poly human atlas whose individual files permit redistribution, record source/license/attribution in docs/ASSET_CREDITS.md, and exclude any CC BY-NC or other non-commercial-only mesh. If provenance is unclear or the optimized asset exceeds a 4 MB compressed GLB budget, use an original stylized Three.js mannequin and custom system markers.
 - [ ] Build the scene with user-controlled rotate/zoom, labeled system markers, and no automatic spinning. A selected or flagged system gets one focus highlight and a count of linked confirmed results; status remains textual and comes from the report’s range. Keep the visible caption: “Highlighted regions show systems associated with confirmed tests, not a diagnosis.”
-- [ ] Link supported confirmed markers to systems: hemoglobin, white blood cells, and platelets to blood; creatinine and eGFR to kidney function; ALT to liver; glucose and HbA1c to glucose regulation; cholesterol markers to circulation. Keep the explanation tied to each marker guide.
+- [x] Link supported confirmed markers to systems: hemoglobin, white blood cells, and platelets to blood; creatinine and eGFR to kidney function; ALT to liver; glucose and HbA1c to glucose regulation; cholesterol markers to circulation. Keep the explanation tied to each marker guide.
 - [ ] Write the failing tests buildTrendSeries_rejectsUnconfirmedResult, buildTrendSeries_rejectsDifferentTest, buildTrendSeries_rejectsDifferentUnit, buildTrendSeries_rejectsMissingDate, and buildTrendSeries_qualifiesDifferentOrUnknownLab; assert that incompatible points are excluded or carry the exact comparison warning.
 - [ ] Write the failing tests buildChangeSummary_requiresConfirmedRows, buildChangeSummary_requiresTwoDates, buildChangeSummary_requiresSameUnitAndSameKnownLab, buildChangeSummary_returnsAbsoluteDifference, and buildChangeSummary_reportsWhyItCannotCompare; assert exact arithmetic and no difference when comparability is uncertain.
 - [ ] Draw a range plot using the report’s actual printed bounds and exact value; always label the values and the report source.
