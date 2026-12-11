@@ -1,6 +1,6 @@
-# Devpost Submission Draft
+# STEM for Tomorrow 2026 · Devpost Draft
 
-**Status:** Draft only. The prototype, hosted demo, screenshots, video, and implementation acknowledgments are not ready yet. Replace planned wording with what the shipped build actually does before submitting.
+**Status: not ready to submit.** The local prototype and source branch are being built during the event window. A public hosted demo, screenshots, a 2–5 minute video, a final review of every feature claim, and the participant eligibility check are still required.
 
 ## 1. Project title
 
@@ -8,47 +8,53 @@
 
 ## 2. Project description
 
-### Problem
+People often receive lab reports filled with unfamiliar test names, units, and ranges. LabSimplify helps a reader see what a common test measures, what their report says, and where an extracted value came from.
 
-People often receive laboratory reports filled with abbreviations, unfamiliar units, flags, and reference ranges. It can be difficult to tell what each test measures, what the report itself says, or where a result was read from.
+The browser reads selectable PDF text locally or uses bundled OCR for image-only pages. The reader checks each extracted value, unit, and printed interval before exploring it. Confirmed results can be viewed against the report’s own interval, connected to an illustrative body-system map, compared with a compatible dated report, and included in a printable visit brief with neutral questions.
 
-### Solution
+LabSimplify is free and does not use an account, paid API, hosted AI, or report-upload server. It is for education and appointment preparation. It does not diagnose, recommend treatment, or decide what a result means for an individual.
 
-LabSimplify turns a supported report into user-confirmed rows, short plain-language test explanations, report-specific range views, and a source trail back to the original document. An interactive body-system map and compatible visit-to-visit comparisons help people explore the information and prepare neutral questions for a clinician.
-
-### Intended impact
-
-Make common lab-report wording easier to understand and make it easier to discuss the report with a healthcare professional. The app does not diagnose, recommend treatment, or decide what a result means for an individual.
+All bundled sample reports and their values and intervals are fictional. The current guide covers four markers. The body figure is an illustrative association guide, not a clinical anatomy model. The current source view shows the exact quoted line and original page preview; it does not draw a bounding-box highlight.
 
 ## 3. Technical implementation
 
-**Planned; rewrite after implementation:** A static React/TypeScript app uses PDF.js for selectable text and scanned-page rendering, Tesseract.js for local OCR, a deterministic parser with user correction, report-specific reference-range logic, Recharts for visualizations, and Three.js for the body-system explorer. Selected values retain source-page evidence. Reports are processed in the browser; no hosted AI service or paid API is planned.
+The static React/TypeScript/Vite app extracts text and renders PDF pages using PDF.js 6.5.438. Tesseract.js 7.0.0 with a locally bundled English LSTM model reads image-only scans in the browser. A deterministic pattern parser proposes common numeric rows, and the user must confirm or correct every included row before statuses, charts, or summaries use it. Range status uses only the bounds printed on that report; no universal ranges or unit conversion are added.
 
-After the build, add the actual architecture, supported input formats, key STEM principles, tested browsers, limitations, and exact package versions.
+An authored marker guide links to MedlinePlus references. A Three.js 0.187.0 schematic scene maps confirmed supported markers to authored body-system associations. Recharts 3.11.3 displays compatible report values. Comparisons require matching tests, units, dates, and a shared known lab name; the card reports arithmetic only and avoids a better/worse judgment. The site is static; there is no report-processing backend or hosted model.
+
+See [README](../README.md), [privacy notes](PRIVACY.md), [asset credits](ASSET_CREDITS.md), and [third-party notices](THIRD_PARTY_NOTICES.md) for the complete stack, limits, and actual acknowledgments.
 
 ## 4. Project demonstration
 
-- **Hosted demo:** add the public URL after deployment.
-- **Screenshots:** add actual screenshots of the results screen, body map, source evidence panel, and 2D fallback.
-- **Demo video:** add a 2–5 minute video URL after recording and review.
-- Use only fictional reports and synthetic data in public media.
+- **Live hosted demo:** not deployed yet.
+- **Screenshots:** capture the reviewed result screen, original page/source quote, comparison view, and visit brief after the feature branch checkpoint.
+- **Demo video:** not recorded. Use the [3-minute walkthrough](DEMO_SCRIPT.md), then add a public 2–5 minute video link.
+- Use the bundled fictional text report and raster-only scan in all public media. Never record or publish a real person’s medical report.
 
 ## 5. Source code / project files
 
-Public repository: [github.com/FANGxPC/labsimplify](https://github.com/FANGxPC/labsimplify)
-
-Add setup instructions and the deployed app URL after the implementation is complete.
+- **Repository:** [github.com/FANGxPC/labsimplify](https://github.com/FANGxPC/labsimplify)
+- **Prototype branch:** [codex/labsimplify-prototype](https://github.com/FANGxPC/labsimplify/tree/codex/labsimplify-prototype)
+- The README contains local setup steps. The branch is the implementation checkpoint; `main` has not been merged or deployed.
 
 ## 6. Demo video
 
-Record the walkthrough in [DEMO_SCRIPT.md](DEMO_SCRIPT.md), keep it between two and five minutes, and link the final recording here.
+**Pending.** Record the walkthrough in [DEMO_SCRIPT.md](DEMO_SCRIPT.md), keep it between two and five minutes, and replace this note with the final public video URL.
 
 ## 7. Acknowledgments
 
-This plan and initial documentation were prepared with OpenAI Codex assistance. Before submission, replace this draft with the complete list of tools actually used, including AI-assisted coding tools, package versions and licenses, information sources, and every model asset or dataset with its required attribution. Do not present planned tools or unused assets as dependencies.
+- **AI-assisted planning and coding:** OpenAI Codex. The shipped app does not call an AI model or transmit report data to an AI service.
+- **PDF processing:** PDF.js 6.5.438, Apache-2.0.
+- **OCR:** Tesseract.js 7.0.0 and Tesseract.js Core 7.0.0, Apache-2.0; English model data package `@tesseract.js-data/eng` 1.0.0, MIT.
+- **UI and visualization:** React 19.3.1 and Recharts 3.11.3, MIT; Three.js 0.187.0, MIT; Lucide React 1.89.0, ISC; Vite 8.4.2, MIT; TypeScript 5.9.3, Apache-2.0.
+- **Medical information references:** MedlinePlus pages for creatinine, ALT, blood glucose, and Hemoglobin A1C. Explanations are original paraphrases with links.
+- **Sample data:** two original, visibly fictional report files generated with ReportLab 5.1.0 and Pillow 12.3.0. They contain no real patient information.
+- **3D assets and datasets:** no external model assets, patient data, medical-image dataset, or third-party dataset. The body illustration is original Three.js geometry.
+- Full licensing details and local license files: [Third-party notices](THIRD_PARTY_NOTICES.md) and [Asset credits](ASSET_CREDITS.md).
 
 ## Submitter eligibility check
 
 - [ ] Student eligibility and eligible-country requirements confirmed.
 - [ ] Age-of-majority requirement met, or parental permission arranged where required.
 - [ ] Team has 1–4 eligible members and this is each person’s only team/project submission for the event.
+- [ ] Public repository, demo link, all seven Devpost fields, and video are accessible before final submission.

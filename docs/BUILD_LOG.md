@@ -7,8 +7,12 @@ Use one dated entry per meaningful piece of work completed during the hackathon.
 - Created the public LabSimplify repository and drafted its product brief and implementation plan during the event window.
 - Refined the concept around plain-language understanding, source-linked report values, visual context, a one-click fictional demo, and the Devpost submission requirements.
 - Added the hackathon criteria map, seven-section Devpost draft, and timed three-minute demo script; see the [published planning commit](https://github.com/FANGxPC/labsimplify/commit/4ee9abe1de7c45ea69030e8dfa5e4244ec8b2cde).
-- **Status:** planning and documentation only. No application code, hosted prototype, user walkthrough, screenshot, or demo video has been completed yet.
+- Built the first working local app checkpoint on the isolated `codex/labsimplify-prototype` branch: React/TypeScript app shell, local PDF text extraction, local OCR for image-only pages, editable and confirmable result rows, four source-linked marker guides, report-range views, a Three.js body-system illustration, report comparison, and printable visit brief.
+- Generated two visibly fictional PDF fixtures with the same invented lab: a selectable-text report and an image-only scanned report. Both passed through the normal in-browser import/review flow during a manual walkthrough; the scan produced the expected four rows and was labeled for review. The demo then reached the map, compatible two-visit arithmetic/chart, and visit brief.
+- Ran `npm run build` successfully after implementing the local app. The build uses code splitting; the largest chunks are the Three.js and Recharts feature chunks. No automated test suite was added or run.
+- Reviewed the full demo again in Chromium at 390px and 1280px widths. The start, row review, overview, comparison, and visit brief views have no horizontal overflow; OCR rows remain marked for review; the original report page preview loaded on first open; and the 3D map rendered. Chromium reported no app console errors; four GPU readback performance warnings appeared while rendering the Three.js map.
+- Updated public docs with actual dependencies, licenses, content sources, privacy flow, limitations, hackathon fit, and honest Devpost/demo status.
+- **Still pending:** end-to-end file-upload checks on varied documents, a public hosted demo, final screenshots, five-person comprehension walkthrough, demo recording, and final eligibility/submission checks.
+- **Checkpoint status:** local feature-branch work only until this checkpoint is committed and pushed. `main` is unchanged.
 
-## Future entries
-
-Add the date, completed feature, commit link, and verification evidence after each implementation milestone. Do not backdate work or describe planned features as completed.
+Add a dated entry per meaningful milestone with the branch commit and actual verification evidence. Do not backdate work or describe planned features as completed.

@@ -1,26 +1,26 @@
-# LabSimplify Demo Script
+# LabSimplify · 3-minute demo script
 
-**Target length:** 3 minutes  
-**Status:** Recording guide; record only after the described features work.  
-**Data:** Fictional sample reports only.
+**Target:** 3 minutes (within the required 2–5 minute range)
+**Use:** the bundled fictional text report and scanned report only.
+**Recording status:** not recorded yet. Use the final working build and replace any wording if the shipped behavior changes.
 
-| Time | Screen action | Narration and judging evidence |
+| Time | Screen action | Narration |
 | --- | --- | --- |
-| 0:00–0:20 | Show the upload screen and “Load sample case.” | “Lab reports can be hard to understand because they combine test abbreviations, numbers, units, and lab-specific ranges. LabSimplify helps people read the report itself and find its source.” This sets up the real-world problem and audience. |
-| 0:20–0:45 | Load the fictional selectable-text report and scanned report; show extraction and review. | “The files stay in the browser. Text extraction and OCR suggest rows; the user checks and corrects every value before it is explained.” Show the local processing and functioning prototype. |
-| 0:45–1:15 | Open one confirmed result. Show “In plain language,” “On your report,” and “More context.” | Explain the test in everyday language, then point to its exact value, unit, printed range, and status. Expand the abbreviation or unit glossary. This demonstrates report comprehension, source fidelity, and STEM documentation. |
-| 1:15–1:45 | Select kidney, then liver, in the 3D body-system view. Select a linked result. | “The map links a confirmed test to a reviewed system guide. The highlight is a test association; it does not mean that an organ is diseased.” Show result filtering and the 2D list fallback. |
-| 1:45–2:05 | Open “Where this came from” for the selected result. | Show the source page and outlined row, then the original quote. Explain that unsupported coordinate matches show the quote and page without an approximate box. |
-| 2:05–2:35 | Show the report-specific range graphic, trend chart, and “What changed” card. | Point to both dates and units. Show the later-minus-earlier arithmetic only for compatible reports, without describing a change as better or worse. |
-| 2:35–2:50 | Open and print-preview the visit brief. | Show confirmed values, source pages, and neutral questions that someone can take to a clinician. |
-| 2:50–3:00 | Show the clear-session action and closing title. | “LabSimplify makes the report easier to read and discuss. It does not diagnose or recommend treatment.” State the implemented technologies and thank credited sources/tools on the end card. |
+| 0:00–0:20 | Start screen. Point out the local report and fictional-sample choices. | “A lab report can be hard to read because test names, units, and ranges are packed into a page. LabSimplify helps people see what their report says and what questions to take to a clinician.” |
+| 0:20–0:50 | Start the fictional report pair. Show local text reading and scanned-page OCR, then the review table. Confirm the sample rows. | “The app reads selectable PDF text directly and uses a bundled OCR worker for the scanned page. The data is fictional. Every value stays unconfirmed until it is checked against the source.” |
+| 0:50–1:15 | Show the result view. Select Kidney function, then Liver, then All tests. | “The system links come from a small reviewed marker guide. The body figure is a navigation aid, not a diagnosis. Choosing a system filters to its confirmed results; the same choices are available as buttons.” |
+| 1:15–1:40 | Select creatinine. Read the one-sentence explanation, the displayed report interval, and source quote. Open the original page preview. | “Here the app keeps the value, unit, and interval attached to the report. The quote shows exactly what was read, and this preview shows the original page. It does not draw a guessed highlight over the document.” |
+| 1:40–2:15 | Open Compare visits. Show the dates, units, reported values, chart, each report’s interval, and the change arithmetic. | “The comparison only appears for a matching test, unit, dated report, and known shared lab. It shows later minus earlier arithmetic, not whether a change is good or bad.” |
+| 2:15–2:45 | Open Visit brief, deselect an optional row, point to questions and included report details. Show print button if time. | “The brief organizes the selected values and neutral questions for a clinician conversation. It is prepared in this browser and can be printed.” |
+| 2:45–3:00 | Clear the session and return to the start. | “LabSimplify makes report wording easier to explore. It does not diagnose or recommend treatment. The sample is invented, and the app has no paid API or hosted AI.” |
 
-## Recording checklist
+## Recording checks
 
-- [ ] Start from a clean session and load the sample case; do not use a personal medical report.
-- [ ] Keep report text readable in the recording; zoom in before capturing small labels.
-- [ ] Show a real upload/review/confirmation flow; do not imply pre-confirmed OCR is user-verified.
-- [ ] Use the working build for every screen; label any static slide or screenshot as such.
-- [ ] Keep the map’s association caveat visible and do not make a diagnosis or severity claim.
-- [ ] End within 2–5 minutes and include actual libraries, data/content sources, and AI-tool acknowledgments.
-- [ ] Keep a screenshot fallback ready for a temporary demo-host or device issue, without claiming it is a live interaction.
+- [ ] Start clean and use the public fictional case. Do not use any personal medical file.
+- [ ] Keep the report review labels, source quote, and caveat readable on screen.
+- [ ] Show the user confirmation action; do not imply that OCR itself verifies medical data.
+- [ ] Keep the body-map association caveat visible and never call the map a problem locator.
+- [ ] Avoid claims that the sample intervals are typical or recommended.
+- [ ] Show the report-specific intervals alongside the comparison arithmetic.
+- [ ] End between two and five minutes and include the actual dependency/content/AI acknowledgments.
+- [ ] Add the reviewed public video URL to `docs/DEVPOST_SUBMISSION.md` after recording.

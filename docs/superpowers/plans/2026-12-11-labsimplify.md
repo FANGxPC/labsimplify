@@ -6,7 +6,9 @@
 
 **Architecture:** A React/TypeScript/Vite static application processes documents in the browser. PDF.js extracts text or renders image-only PDF pages; Tesseract.js OCRs images locally; both retain word positions for source tracing. A deterministic parser creates candidate rows with source anchors; the user confirms them before the app classifies values against ranges printed in the report. A reviewed marker-to-body-system catalog drives a Three.js body map; selecting a system filters results, opens its source-linked guide, and lets the user follow each confirmed value back to its report row. Charts, exact “What changed” summaries for compatible reports, and a 2D accessible list complete the views.
 
-**Tech Stack:** React, TypeScript, Vite, Three.js, PDF.js, Tesseract.js, Recharts, Lucide React, Vitest, Testing Library, GitHub Pages.
+**Current Tech Stack:** React, TypeScript, Vite, Three.js, PDF.js, Tesseract.js, Recharts, Lucide React, and Python ReportLab/Pillow for regenerating the fictional PDFs. GitHub Pages remains a deployment target. Automated testing packages were omitted under the active instruction not to add or run tests unless requested.
+
+**Current implementation status:** first local demo checkpoint is working on `codex/labsimplify-prototype`. See [README](../../../README.md) and [BUILD_LOG](../../BUILD_LOG.md) for what is implemented and what remains. The initial plan describes the desired full prototype; incomplete items remain open.
 
 **Spec:** docs/PRODUCT_SPEC.md
 
@@ -45,7 +47,7 @@
 - public/demo: two fictional report PDFs, one with selectable text and one image-based to exercise the OCR path.
 - public/models: optimized, locally served 3D atlas assets only after license review.
 - docs/ASSET_CREDITS.md: per-asset attribution, source, and license.
-- src/test: shared test setup and synthetic fixtures.
+- src/test: reserved for synthetic fixtures if automated tests are later requested.
 - public/ocr: locally served English OCR data and worker assets with their license notices.
 - docs/PRODUCT_SPEC.md: product scope and safety rules.
 - docs/superpowers/plans/2026-12-11-labsimplify.md: this execution plan.
@@ -272,6 +274,8 @@
 - [ ] Complete all seven event submission items and submit by Dec 19, 2026, 11:30 AM IST, leaving a two-hour buffer before the stated deadline.
 
 ## Suggested Build Schedule
+
+This schedule is the initial plan. The first local checkpoint now includes the app shell, browser-side import/OCR, row review, starter guide, body map, comparisons, and visit brief. Remaining items below still need to be built or verified and should be re-dated only when work is actually done.
 
 - Dec 11–12: freeze the user problem and core scope; build the app shell, report model, and synthetic report pair.
 - Dec 13–14: build PDF/image intake, OCR source coordinates, evidence panel, and manual confirmation flow.

@@ -1,5 +1,7 @@
 # LabSimplify Product Brief
 
+> **Prototype status, Dec 11, 2026:** the current branch implements local PDF/image intake, row review and correction, four source-linked marker explanations, report-specific range views, a simple 3D system map, compatible visit comparison, and a printable visit brief. The app and public deployment are still in progress. Current limits include a narrow deterministic parser, no coordinate-based row highlight, and no user-comprehension study. See the current implementation details in [README.md](../README.md).
+
 ## Goal
 
 Build a free, privacy-first web prototype that helps a non-specialist understand a common laboratory report in plain language. Preserve each source value and show what a test measures, what the report itself says, where the result came from, and how the person can discuss it with a healthcare professional.
@@ -20,13 +22,13 @@ Every screen should help answer four everyday questions: **What is this test? Wh
 
 ## MVP user journey
 
-1. The user opens the one-click fictional sample case or chooses a PDF, JPEG, or PNG file.
+1. The user opens the one-click fictional sample case or chooses a PDF, JPEG, PNG, or WebP file.
 2. The browser extracts selectable PDF text directly. For image-only pages, PDF.js renders each page and Tesseract.js recognizes its text locally.
 3. The app proposes rows containing a test name, result, unit, reference interval, report flag, and source location.
 4. The user reviews and corrects each row. Uncertain values remain unclassified until confirmed.
 5. A simple-language overview explains supported test names and abbreviations, and shows confirmed values only against the reference range printed on the same report.
 6. The user opens a 3D body-system explorer that highlights systems linked to confirmed markers in a reviewed mapping catalog. Selecting a region filters the results and opens the related marker guide. A keyboard-friendly list offers the same navigation.
-7. Selecting a result opens its source page and highlights the matching report line when the parser can locate it; otherwise, it shows the exact quoted source line and page number.
+7. Selecting a result shows the exact quoted source line and page number. The user can open a local preview of the original page. The current prototype does not draw a bounding box over the matching line.
 8. The user compares compatible dated reports in a “What changed” card, with exact values and units. The app makes no better/worse judgment and suppresses the calculated difference when test identity, unit, date, or report source cannot be matched safely.
 9. The user can print a visit-preparation brief with confirmed values, source-page references, comparison notes, and neutral questions for a clinician.
 10. The user can clear the current session at any time. Nothing is saved to an account or sent to an application server.
@@ -53,10 +55,10 @@ Every screen should help answer four everyday questions: **What is this test? Wh
 - A curated, source-linked glossary for a limited set of common markers.
 - A plain-language term guide for the abbreviations, units, range labels, and report flags in the supported markers and fictional sample reports.
 - A two-level explanation card: one short everyday-language explanation by default, with sourced context available on demand.
-- A “Where this came from” evidence panel that opens the source page and outlines the extracted row when coordinates are available; it always keeps the exact source quote and page number.
+- A “Where this came from” evidence panel that shows the exact source quote and page number and can open a local original-page preview. Coordinate-based row highlighting is deferred.
 - An interactive 3D body-system map driven by a reviewed, explicit test-to-system mapping. It highlights the system associated with a confirmed marker and filters the result list when selected.
 - A selected or flagged system gets one clear highlight and a count of its confirmed linked results; individual result statuses remain textual and come from the report's printed ranges.
-- A keyboard-accessible 2D list that provides the same body-system navigation when WebGL is unavailable, the screen is small, or reduced motion is preferred.
+- An always-visible button list that provides the same body-system navigation as the 3D scene, including when WebGL is unavailable or the user prefers to avoid rotating the model.
 - A count summary of confirmed values marked below, within, above, or needing review against the report's own range.
 - A range-position visual for numeric values with a complete numeric interval.
 - A trend chart for matching tests with matching units and dates; show a caution or refuse comparison when the report source or comparability is uncertain.
@@ -124,7 +126,7 @@ The build must have a $0 runtime path: public GitHub repository, static hosting 
 - Missing or uncertain ranges never receive an inferred status.
 - A chart never compares mismatched tests or units without an explicit caution.
 - Selecting a confirmed mapped marker highlights only its reviewed system, filters to its linked results, and shows the printed-range status; an unknown or unconfirmed marker has no body highlight.
-- Selecting an extracted result opens the right report page and highlights its source row when coordinates are known; otherwise it shows the exact quoted row and page number.
+- Selecting an extracted result shows its exact source quote and page number and can open the original page preview. A source-row bounding box is a future improvement, not part of this checkpoint.
 - The comparison card calculates the later-minus-earlier numeric difference only when the confirmed marker, unit, two distinct dates, and known matching report source are present; every displayed value retains its date and unit.
 - The printable visit brief includes the selected confirmed values, each report's own range status, source-page references, and neutral questions without diagnosis or treatment instructions.
 - The 2D system list offers the same selection, result count, statuses, and guide links as the 3D view.

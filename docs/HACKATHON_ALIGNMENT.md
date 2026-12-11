@@ -1,62 +1,68 @@
-# STEM for Tomorrow 2026 Alignment
+# STEM for Tomorrow 2026 · Project alignment
 
-**Event window:** November 30–December 19, 2026  
-**Submission target:** December 19, 2026, 11:30 AM IST, leaving a two-hour buffer before the stated 1:30 PM IST deadline.  
-**Project status:** Planning and documentation only; the application, hosted demo, screenshots, and video still need to be built.
+**Event dates:** Nov 30–Dec 19, 2026
+**Submission deadline supplied for this project:** Dec 19, 2026, 1:30 PM IST
+**Submission target:** Dec 19, 2026, 11:30 AM IST, leaving a two-hour buffer.
+**Prototype status:** working local implementation on `codex/labsimplify-prototype`; not merged or hosted. The Devpost video, screenshots, live demo, and submitter eligibility check are pending.
 
 ## Project position
 
-**One-line pitch:** LabSimplify helps people understand what a lab report says by turning confirmed report rows into plain-language explanations, source-linked values, and visual context they can use to prepare for a clinician conversation.
+**Pitch:** LabSimplify helps people understand what a lab report says by turning locally extracted rows into user-confirmed results, plain-language explanations, source context, and visual tools for a clinician conversation.
 
 - **Primary track:** Biology & Healthcare.
 - **Secondary fit:** Open Innovation.
-- **Best category-award fit:** Social Impact.
-- **STEM methods to show:** in-browser OCR and text extraction, deterministic parsing, reference-range comparisons, compatible time-series arithmetic, and interactive 3D visualization.
-- **Technology & AI Innovation:** describe only the OCR and implementation that actually ship. Do not claim a diagnosis model, generative medical AI, or an AI feature that was not built.
+- **Category fit:** Social Impact.
+- **STEM in the current build:** PDF text extraction, local OCR and page rendering, deterministic pattern matching, comparison against report-printed intervals, compatible time-series arithmetic, and interactive 3D rendering.
+- **Technology & AI Innovation:** the current app uses local OCR and authored rules. It does not have a generative medical model or diagnostic AI.
+- **AR/VR:** not claimed. A Three.js 3D scene alone is not an AR/VR experience.
 
-## Tag fit
+## What judges can see in the current prototype
 
-- **Social Good:** appropriate to the goal of making common report wording easier to understand; present the comprehension walkthrough as early usability evidence, not proof of health outcomes.
-- **Beginner Friendly:** use only if the working app and first-time-reader walkthrough support that claim.
-- **AR/VR:** a Three.js 3D view by itself is not an AR/VR experience. Use this tag only if a real, tested WebXR/AR interaction is added; it is not required for the current scope.
+1. Start the fictional case. A selectable-text PDF and a raster-only scan pass through the same in-browser import flow.
+2. Review and correct test names, values, units, dates, and printed ranges. Rows stay unconfirmed until a user confirms them.
+3. Explore the confirmed values against the report’s own intervals and open the source quote and original PDF page preview.
+4. Select kidney, liver, glucose, blood, or circulation links in a rotatable, schematic 3D figure. The system button list provides the same navigation and remains available for keyboard use.
+5. Compare two fictional reports, see matching values plotted by date, and view exact later-minus-earlier arithmetic when the test, units, dates, and known lab match.
+6. Prepare and print a visit brief containing selected report values and neutral questions.
 
-The project’s distinctive demo path connects the report’s original line to a confirmed value, a plain-language explanation, a related body-system view, and a useful visit-preparation question. The body map shows a reviewed test association; it does not identify a diseased organ.
+The original page preview currently does not draw a bounding box over the source row. It shows the exact quoted line and page number separately. The map’s highlight means a test is associated with that system; it does not mean the organ is diseased or identify the cause of a result.
 
-## How the demo supports judging
+## Judging criteria and honest evidence
 
-| Judging criterion | Evidence to show |
-| --- | --- |
-| Real-world impact | A five-person comprehension walkthrough with fictional reports. Report the actual result and the wording/navigation changes made from it; do not present it as clinical validation. |
-| Innovation & creativity | Follow one confirmed result from its source line through its plain-language explanation to the 3D system map and visit brief. |
-| Technical implementation & STEM relevance | Show selectable-text extraction and local OCR, the review/edit step, report-specific range logic, compatible report comparison, Three.js rendering, and the 2D accessible fallback. |
-| Functionality & execution | Run the bundled fictional digital and scanned report pair through extraction, user confirmation, source trace, visualizations, and print flow. Show the manual-entry fallback for unsupported rows. |
-| Presentation & documentation | Use the timed demo script, readable screenshots, public repo, implementation notes, and complete acknowledgments. |
+| Criterion | Current evidence | Evidence still needed |
+| --- | --- | --- |
+| Real-world impact | A working prototype addresses the difficulty of reading common report rows. | A first-time-reader walkthrough and real observations; no usability or health-outcome study has been done. |
+| Innovation & creativity | The demo connects report text, user confirmation, source quote, a system map, range status, report comparison, and a visit brief in one free local flow. | Confirm that the complete flow works with a range of document layouts and devices. |
+| Technical implementation & STEM relevance | PDF.js rendering/text, Tesseract.js OCR, deterministic parsing, report-specific range logic, compatible arithmetic, and a Three.js scene. | More parser coverage and broad document testing; the current parser is intentionally narrow. |
+| Functionality & execution | Fictional digital and scanned reports, correction/confirmation, 3D navigation, comparison, and print view. | Record a clean 2–5 minute walkthrough and capture screenshots from the final build. |
+| Presentation & documentation | Public source branch, README, privacy, asset, license, hackathon, and Devpost drafts. | Public hosted demo, screenshot evidence, final Devpost links, and video. |
 
-## Build-window evidence and disclosures
-
-- Keep implementation commits and this build log dated inside the event window. The Agastya write-up supplied as a reference is not submitted as code or as completed project work.
-- Add a short dated entry for each meaningful feature, including the commit and a real verification result. Keep the planning-only status clear until the app works.
-- Use fictional reports and synthetic test data in public files, screenshots, and recordings.
-- Disclose the actual libraries, content sources, model assets, datasets, and AI coding tools in the final Devpost acknowledgments. Include versions and licenses where available; do not list planned dependencies as used.
+Do not present a future walkthrough, planned feature, or synthetic sample value as measured impact or medical guidance.
 
 ## Free-only implementation
 
-- Static public GitHub repository and GitHub Pages hosting.
-- Browser-side PDF extraction, OCR, parsing, charts, and 3D rendering.
-- No paid API, model service, account, API key, database, analytics, or required custom domain.
-- Audit every 3D asset’s redistribution terms and attribution before inclusion; exclude non-commercial-only assets.
+- Public source repository and static-app architecture.
+- Browser-side PDF.js, Tesseract.js, WebAssembly OCR, React, Three.js, Recharts, and Lucide packages.
+- No paid APIs, hosted AI, custom domains, user accounts, database, or subscriptions.
+- Optional local report-fixture generation uses free ReportLab and Pillow packages.
 
-## Submission readiness
+## Required Devpost fields
 
-- [ ] Confirm student eligibility, eligible country, age/parental-permission requirement, team size (1–4), and one-project-per-person rule.
-- [ ] Complete all seven Devpost fields in [DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md).
-- [ ] Publish a working prototype or hosted demo and capture screenshots from the actual build.
-- [ ] Record and review a 2–5 minute walkthrough from the actual build.
-- [ ] Verify the repo is public and contains the source, setup steps, privacy/medical scope, asset credits, and AI disclosures.
-- [ ] Submit by December 19, 2026, 11:30 AM IST target time; do not wait for the 1:30 PM deadline.
+All seven fields must be filled with final, verifiable content before submission:
 
-## Delivery checkpoints
+1. **Project title:** LabSimplify — Understand your lab report.
+2. **Project description:** problem, solution, intended impact, and limits.
+3. **Technical implementation:** the actual local-processing architecture and exact dependencies.
+4. **Demonstration:** live hosted link and working screenshots.
+5. **Source code/files:** public GitHub repository.
+6. **Demo video:** a 2–5 minute walkthrough.
+7. **Acknowledgments:** actual software, licenses, source material, data, assets, and AI-assisted coding tools.
 
-- **December 17:** feature freeze; choose reliability and a complete sample flow over adding further scope.
-- **December 18:** final walkthrough, fix blocking issues, capture screenshots, record the video, and complete the Devpost draft.
-- **December 19 by 11:30 AM IST:** submit and verify the Devpost page before the event deadline.
+## Submission readiness checklist
+
+- [ ] Deploy the final static app and verify the public URL.
+- [ ] Capture real screenshots of review, result/source, comparison, and visit-brief views.
+- [ ] Record and review a 2–5 minute demo using only synthetic reports.
+- [ ] Verify all seven Devpost fields and link the public code branch.
+- [ ] Confirm student/country/age eligibility, team size 1–4, and one project per person.
+- [ ] Submit by Dec 19, 2026, 11:30 AM IST target.
