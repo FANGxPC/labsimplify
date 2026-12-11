@@ -164,10 +164,10 @@
 - getMarkerGuide(canonicalKey: string): MarkerGuide | undefined returns authored content only; it does not call a model or an API.
 
 - [x] Cover eleven source-linked markers: hemoglobin, white blood cells, platelets, glucose, creatinine, eGFR, ALT, HbA1c, total cholesterol, HDL, and LDL.
-- [ ] Add explanations only for abbreviations and units present in the supported guides and demo reports; preserve each report’s original unit and never convert it.
-- [ ] Write short explanations in neutral language; say what a test measures and that the clinician interprets it with history and other results.
-- [ ] Default each guide to a one-sentence everyday explanation and make longer context an explicit “More context” action.
-- [ ] Link each entry to the relevant MedlinePlus page; paraphrase in original wording and keep source/version review dates.
+- [x] Add explanations only for abbreviations and units present in the supported guides and demo reports; preserve each report’s original unit and never convert it.
+- [x] Write short explanations in neutral language; say what a test measures and that the clinician interprets it with history and other results.
+- [x] Default each guide to a one-sentence everyday explanation and make longer context an explicit “More context” action.
+- [x] Link each entry to the relevant MedlinePlus page; paraphrase in original wording.
 - [ ] Add tests that known terms resolve to reviewed definitions and unknown abbreviations/units render without a guessed expansion.
 - [ ] Write the failing tests getMarkerGuide_returnsKnownAuthoredEntry, getMarkerGuide_returnsUndefinedForUnknownMarker, and markerGuides_haveSourceAndReviewDate; assert no guide is invented for an unsupported marker and all shipped entries have a source URL and review date.
 - [ ] Render “No guide yet” for unknown markers instead of generating an explanation.

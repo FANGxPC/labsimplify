@@ -17,9 +17,9 @@ VISITS = [
         "date": "2026-04-12",
         "filename": "lab-report-visit-1.pdf",
         "rows": [
-            ("Creatinine", "1.4", "mg/dL", "0.7", "1.3"),
+            ("Creatinine", "1.4", "mg/dL", "0.7", "1.3", "H"),
             ("eGFR", "92", "mL/min/1.73m2", "60", "120"),
-            ("ALT", "56", "U/L", "7", "45"),
+            ("ALT", "56", "U/L", "7", "45", "H"),
             ("Glucose", "92", "mg/dL", "70", "99"),
             ("Hemoglobin", "13.5", "g/dL", "12.0", "16.0"),
             ("Hemoglobin A1C", "5.5", "%", "4.0", "5.6"),
@@ -36,10 +36,10 @@ VISITS = [
         "rows": [
             ("Creatinine", "1.3", "mg/dL", "0.7", "1.3"),
             ("eGFR", "91", "mL/min/1.73m2", "60", "120"),
-            ("ALT", "49", "U/L", "7", "45"),
-            ("Glucose", "104", "mg/dL", "70", "99"),
+            ("ALT", "49", "U/L", "7", "45", "H"),
+            ("Glucose", "104", "mg/dL", "70", "99", "H"),
             ("Hemoglobin", "13.4", "g/dL", "12.0", "16.0"),
-            ("Hemoglobin A1C", "5.7", "%", "4.0", "5.6"),
+            ("Hemoglobin A1C", "5.7", "%", "4.0", "5.6", "H"),
             ("WBC", "7.4", "K/uL", "4.0", "11.0"),
             ("Platelets", "251", "K/uL", "150", "400"),
             ("Total Cholesterol", "181", "mg/dL", "140", "220"),
@@ -95,16 +95,21 @@ def draw_vector_report(path: Path, visit: dict) -> None:
     page.drawString(227, y, "RESULT")
     page.drawString(333, y, "UNIT")
     page.drawString(423, y, "REFERENCE INTERVAL")
+    page.drawString(554, y, "FLAG")
 
     y -= 46
     row_step = min(43, int(320 / max(len(visit["rows"]) - 1, 1)))
-    for name, value, unit, low, high in visit["rows"]:
+    for row in visit["rows"]:
+        name, value, unit, low, high, *flags = row
+        flag = flags[0] if flags else ""
         page.setFillColorRGB(0.12, 0.22, 0.2)
         page.setFont("Helvetica", 11)
         page.drawString(x, y, name)
         page.drawString(227, y, value)
         page.drawString(333, y, unit)
         page.drawString(423, y, f"{low} - {high}")
+        if flag:
+            page.drawString(554, y, flag)
         page.setFillColorRGB(0.87, 0.9, 0.87)
         page.setLineWidth(0.5)
         page.line(44, y - 15, page_width - 44, y - 15)
@@ -112,7 +117,7 @@ def draw_vector_report(path: Path, visit: dict) -> None:
 
     page.setFillColorRGB(0.37, 0.48, 0.43)
     page.setFont("Helvetica", 9)
-    page.drawString(44, 130, "Every test name, value, unit, and interval on this page is invented.")
+    page.drawString(44, 130, "Every test name, value, unit, interval, and flag on this page is invented.")
     page.drawString(44, 115, "The intervals are fabricated for interface demonstration and are not recommended thresholds.")
     page.drawString(44, 100, "A report interval belongs to this fictional example only.")
     page.setFillColorRGB(0.64, 0.42, 0.22)
@@ -149,18 +154,21 @@ def draw_scan_image(path: Path, visit: dict) -> None:
     draw.text((720, table_top - 4), "RESULT", font=small, fill="#516a60")
     draw.text((930, table_top - 4), "UNIT", font=small, fill="#516a60")
     draw.text((1100, table_top - 4), "REFERENCE INTERVAL", font=small, fill="#516a60")
+    draw.text((1430, table_top - 4), "FLAG", font=small, fill="#516a60")
 
     y = table_top + 102
     row_step = min(134, int(800 / max(len(visit["rows"]), 4)))
-    for name, value, unit, low, high in visit["rows"]:
-        line = f"{name}      {value} {unit}      Reference interval: {low} - {high}"
+    for row in visit["rows"]:
+        name, value, unit, low, high, *flags = row
+        flag = flags[0] if flags else ""
+        line = f"{name}      {value} {unit}      Reference interval: {low} - {high}" + (f" {flag}" if flag else "")
         draw.text((108, y), line, font=row_font, fill="#263b37")
         draw.line((100, y + 58, 1500, y + 58), fill="#dce3dc", width=2)
         y += row_step
 
     draw.rounded_rectangle((90, 1715, 1510, 1940), radius=15, fill="#f3eee5", outline="#e4d4bc", width=2)
     draw.text((128, 1750), "FICTIONAL DEMO DATA", font=banner, fill="#895e32")
-    draw.text((128, 1810), "Every test name, value, unit, and interval on this page is invented.", font=small, fill="#705d43")
+    draw.text((128, 1810), "Every test name, value, unit, interval, and flag on this page is invented.", font=small, fill="#705d43")
     draw.text((128, 1855), "Intervals are for interface demonstration, not recommended thresholds.", font=small, fill="#705d43")
 
     # The scanned visit is intentionally raster-only so the local OCR path is demonstrable.

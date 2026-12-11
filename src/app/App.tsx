@@ -7,6 +7,7 @@ import {
 import type { ExtractProgress } from '../features/import/extractDocument';
 import { getRangeStatus, systemForMarker, type BodySystemId, type LabResult, type MarkerGuide, type RangeStatus, type ReportVisit } from '../features/report/model';
 import { markerGuides, systemNames } from '../data/markerGuides.en';
+import { TermHelp } from '../features/guides/TermHelp';
 import { Notice } from './Notice';
 
 const BodyMap = lazy(() => import('../features/body-map/BodyMap').then((module) => ({ default: module.BodyMap })));
@@ -104,6 +105,7 @@ function GuidePanel({ result, reports }: { result: LabResult; reports: ReportVis
       <p>{guide?.simpleExplanation ?? 'A reviewed plain-language guide is not available for this test name yet. The source line and printed interval are shown so you can review them with your clinician.'}</p>
       {guide && <details className="more-context"><summary>More context <ChevronDown size={14} /></summary><p>{guide.moreContext}</p></details>}
       <RangeBar result={result} />
+      <TermHelp result={result} guide={guide} />
       <div className="guide-divider" />
       <div className="source-title"><span><FileText size={15} /> Where this came from</span><span>Page {result.pageNumber || '—'}</span></div>
       <blockquote className="source-quote">{result.sourceText || 'No source line was captured. Please check this value against the original document.'}</blockquote>
@@ -366,7 +368,7 @@ export function App() {
         {view === 'review' && <section className="review-page" aria-labelledby="review-title">
           <div className="review-topline"><button className="back-button" type="button" onClick={resetSession}><ArrowLeft size={15} /> Back</button><span className="eyebrow"><span className="eyebrow-rule" /> STEP 1 OF 2 · CHECK THE REPORT</span><span className="review-private"><LockKeyhole size={14} /> Local session</span></div>
           <div className="review-heading"><div><h1 id="review-title">Does this match your page?</h1><p>Check the test name, value, unit, and printed interval before continuing. Reading errors stay unconfirmed until you correct them.</p></div><Notice /></div>
-          {reports.some((report) => report.fictional) && <div className="fictional-banner"><Sparkles size={16} /><div><strong>Every value and interval here is invented.</strong><span>This sample is only for showing how the interface works. These numbers are not medical guidance or recommended thresholds.</span></div><button type="button" onClick={confirmSampleRows}>Confirm sample rows</button></div>}
+          {reports.some((report) => report.fictional) && <div className="fictional-banner"><Sparkles size={16} /><div><strong>Every value, interval, and flag here is invented.</strong><span>This sample is only for showing how the interface works. These details are not medical guidance or recommended thresholds.</span></div><button type="button" onClick={confirmSampleRows}>Confirm sample rows</button></div>}
           {error && <p className="error-banner review-error" role="alert">{error}</p>}
           <div className="reports-review">{reports.map((report) => <article className="report-review-card" key={report.id}>
             <div className="report-review-head"><div><span className="report-file-icon"><FileText size={17} /></span><div><strong>{report.fileName}</strong><small>{report.fictional ? 'Fictional teaching lab' : report.sourcePages.some((page) => page.sourceKind === 'local-ocr') ? 'Scanned page · local OCR' : 'Text read locally'}</small></div></div><label className="report-date-field">Report date<input type="date" value={report.date} onChange={(event) => setReports((current) => current.map((item) => item.id === report.id ? { ...item, date: event.target.value } : item))} /></label></div>
@@ -379,7 +381,7 @@ export function App() {
         {view === 'results' && latest && <section className="results-workspace" aria-labelledby="workspace-title">
           <div className="workspace-heading"><div><div className="eyebrow"><span className="eyebrow-rule" /> YOUR REPORT · {reports.length} {reports.length === 1 ? 'VISIT' : 'VISITS'}</div><h1 id="workspace-title">{reports.length === 2 && reports.every((report) => report.fictional) ? 'A clearer picture, together.' : 'Your results, with context.'}</h1><p>{latest.labName} <span>·</span> {formatDate(latest.date)}</p></div><div className="workspace-actions"><span className="workspace-private"><LockKeyhole size={14} /> This session is not saved</span><button className="secondary-button" type="button" onClick={openPicker}><Upload size={15} /> Add another report</button><input ref={fileInput} className="visually-hidden" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" aria-label="Add another PDF or image report" onChange={(event) => handleFile(event.currentTarget.files?.[0])} /></div></div>
           {busy && progress && <div className="upload-progress" role="status"><span>{progress.message}</span><div><i style={{ width: `${progress.percent}%` }} /></div></div>}
-          {reports.some((report) => report.fictional) && <div className="sample-note"><Sparkles size={15} /><span>Fictional demonstration reports. Every value and interval is invented; these are not medical guidance.</span></div>}
+          {reports.some((report) => report.fictional) && <div className="sample-note"><Sparkles size={15} /><span>Fictional demonstration reports. Every value, interval, and flag is invented; these are not medical guidance.</span></div>}
           <nav className="workspace-tabs" aria-label="Report views"><button type="button" className={tab === 'overview' ? 'active' : ''} onClick={() => setTab('overview')}>Overview <span>{confirmedLatest.length}</span></button><button type="button" className={tab === 'compare' ? 'active' : ''} onClick={() => setTab('compare')}>Compare visits <span>{reports.length}</span></button><button type="button" className={tab === 'visit' ? 'active' : ''} onClick={() => setTab('visit')}>Visit brief <span><Printer size={13} /></span></button></nav>
           {tab === 'overview' && <>
             <div className="summary-strip"><div className="summary-intro"><strong>Latest report</strong><span>Statuses use this report’s printed intervals.</span></div>{(['above', 'within', 'below', 'needs-review'] as RangeStatus[]).map((status) => <div className={`summary-item sum-${status}`} key={status}><strong>{confirmedLatest.filter((result) => getRangeStatus(result) === status).length}</strong><span>{status === 'needs-review' ? 'Needs review' : statusText[status].replace(' report range', '')}</span></div>)}</div>

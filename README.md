@@ -8,11 +8,12 @@ LabSimplify is a free, browser-only prototype that helps people read common lab 
 
 ## Try it
 
-Use the fictional case to see a selectable-text PDF and a scanned PDF pass through the same local extraction and review flow. The sample’s names, values, units, dates, and intervals are invented. Its intervals are for interface demonstration only and are not recommended thresholds.
+Use the fictional case to see a selectable-text PDF and a scanned PDF pass through the same local extraction and review flow. The sample’s names, values, units, dates, intervals, and flags are invented. Its intervals are for interface demonstration only and are not recommended thresholds.
 
 After reviewing the rows, the prototype can:
 
 - Explain creatinine, eGFR, ALT, glucose, Hemoglobin, Hemoglobin A1C, white blood cell count, platelet count, total cholesterol, HDL, and LDL with short source-linked guides.
+- Open an inline explanation for supported units such as mg/dL or K/uL and report flags such as H, without changing the report’s original wording or range.
 - Show the exact value, unit, printed interval, status, source quote, page number, and original page preview.
 - Filter confirmed results by associated body system in a manually rotatable Three.js scene, with an always-visible button list for equivalent navigation.
 - Compare dated visits and show later-minus-earlier arithmetic only when test, unit, date, and known lab identity meet the comparison rules.
@@ -66,7 +67,7 @@ The parser is intentionally narrow. It can miss unusual layouts, flags, non-nume
 - The browser reads the selected file locally. The report is held in the active page session and is not sent to a backend, model API, analytics service, or third-party OCR service.
 - PDF.js, the OCR worker, the OCR model, and the Three.js scene are bundled or loaded from this site. No paid API, account, subscription, or custom domain is required.
 - The OCR worker is configured not to cache training data. The app does not write reports to localStorage or an account. Clearing the session removes report state and revokes the temporary local preview URLs.
-- The fictional sample PDFs are static public files. Fetching those examples does not send a user document.
+- The fictional sample PDFs are static public files. Fetching those examples does not send a user document; every sample value, interval, and flag is invented.
 - A static host still receives ordinary page-request metadata. External MedlinePlus links open only if the user chooses them; the app does not send report content to those pages.
 
 See [Privacy notes](docs/PRIVACY.md) for the data-flow details.

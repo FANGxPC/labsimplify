@@ -12,7 +12,7 @@
 - **Primary track:** Biology & Healthcare.
 - **Secondary fit:** Open Innovation.
 - **Category fit:** Social Impact.
-- **STEM in the current build:** PDF text extraction, local OCR and page rendering, deterministic pattern matching, comparison against report-printed intervals, compatible time-series arithmetic, eleven source-linked marker guides across five body systems, and interactive 3D rendering.
+- **STEM in the current build:** PDF text extraction, local OCR and page rendering, deterministic pattern matching, comparison against report-printed intervals, compatible time-series arithmetic, eleven source-linked marker guides across five body systems, a source-linked unit and report-flag glossary, and interactive 3D rendering.
 - **Technology & AI Innovation:** the current app uses local OCR and authored rules. It does not have a generative medical model or diagnostic AI.
 - **AR/VR:** not claimed. A Three.js 3D scene alone is not an AR/VR experience.
 
@@ -20,7 +20,7 @@
 
 1. Start the fictional case. A selectable-text PDF and a raster-only scan pass through the same in-browser import flow.
 2. Review and correct test names, values, units, dates, and printed ranges. Rows stay unconfirmed until a user confirms them.
-3. Explore the confirmed values against the report’s own intervals and open the source quote and original PDF page preview. The preview outlines the matched row only when the normalized source text maps uniquely to a positioned line.
+3. Explore confirmed values against the report’s own intervals. Open a result’s source quote and original PDF page preview, or expand help for a supported unit and H/L report flag. The preview outlines the matched row only when normalized source text maps uniquely to a positioned line. Unit and flag help explains the report’s labels and does not diagnose or infer a cause.
 4. Select kidney, liver, glucose, blood, or circulation links in a rotatable, schematic 3D figure. The eleven-row sample includes eGFR, hemoglobin, WBC, platelets, total cholesterol, HDL, and LDL, so all five system views contain confirmed markers. The system button list provides the same navigation and remains available for keyboard use.
 5. Compare two fictional reports, see matching values plotted by date, and view exact later-minus-earlier arithmetic when the test, units, dates, and known lab match.
 6. Prepare and print a visit brief containing selected report values and neutral questions.
@@ -32,7 +32,7 @@ The original page preview outlines a row only when normalized source text matche
 | Criterion | Current evidence | Evidence still needed |
 | --- | --- | --- |
 | Real-world impact | A working prototype addresses the difficulty of reading common report rows. | A first-time-reader walkthrough and real observations; no usability or health-outcome study has been done. |
-| Innovation & creativity | The demo connects report text, user confirmation, source quote, a system map, range status, report comparison, and a visit brief in one free local flow. | Confirm that the complete flow works with a range of document layouts and devices. |
+| Innovation & creativity | The demo connects report text, user confirmation, source quote, unit/flag explanations, a system map, range status, report comparison, and a visit brief in one free local flow. | Confirm that the complete flow works with a range of document layouts and devices. |
 | Technical implementation & STEM relevance | PDF.js rendering/text, Tesseract.js OCR, deterministic parsing, report-specific range logic, compatible arithmetic, and a Three.js scene. | More parser coverage and broad document testing; the current parser is intentionally narrow. |
 | Functionality & execution | Fictional digital and scanned reports, correction/confirmation, 3D navigation, comparison, and print view. | Record a clean 2–5 minute walkthrough and capture screenshots from the final build. |
 | Presentation & documentation | Public source branch, README, privacy, asset, license, hackathon, and Devpost drafts; source-row screenshots for selectable and scanned PDFs. | Public hosted demo, final presentation captures, final Devpost links, and video. |
