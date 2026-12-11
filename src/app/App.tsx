@@ -8,6 +8,7 @@ import type { ExtractProgress } from '../features/import/extractDocument';
 import { getRangeStatus, systemForMarker, type BodySystemId, type LabResult, type MarkerGuide, type RangeStatus, type ReportVisit } from '../features/report/model';
 import { markerGuides, systemNames } from '../data/markerGuides.en';
 import { TermHelp } from '../features/guides/TermHelp';
+import { buildQuestions } from '../features/visit-prep/buildQuestions';
 import { Notice } from './Notice';
 
 const BodyMap = lazy(() => import('../features/body-map/BodyMap').then((module) => ({ default: module.BodyMap })));
@@ -153,15 +154,13 @@ function ComparePanel({ reports, selectedResult, selectedResultId, onSelectResul
 function VisitBrief({ reports, selected, onToggle }: { reports: ReportVisit[]; selected: Set<string>; onToggle: (id: string) => void }) {
   const results = reports.flatMap((report) => report.results.map((result) => ({ report, result }))).filter(({ result }) => result.confirmed);
   const chosen = results.filter(({ result }) => selected.has(result.id));
-  const questionRows = [...new Map(chosen.filter(({ result }) => ['above', 'below', 'needs-review'].includes(getRangeStatus(result))).map(({ result }) => [result.canonicalKey ?? result.originalLabel.toLowerCase().trim(), result])).values()];
-  const questions = questionRows.map((result) => `What could affect my ${result.originalLabel} result, and how should it be understood with the rest of my report?`);
-  if (chosen.length && questions.length === 0) questions.push('How do these results fit together with my health history and any symptoms?');
+  const questions = buildQuestions(chosen.map(({ result }) => result));
   return (
     <section className="visit-panel" aria-labelledby="visit-title">
       <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-rule" /> APPOINTMENT PREPARATION</div><h2 id="visit-title">Bring a clearer set of questions.</h2><p>Choose confirmed results to prepare a private, printable visit brief on this device.</p></div><button className="secondary-button print-button" type="button" onClick={() => window.print()}><Printer size={15} /> Print brief</button></div>
       <div className="visit-layout">
         <div className="visit-checklist"><h3>Include results</h3>{results.map(({ report, result }) => <label className="visit-check-row" key={result.id}><input type="checkbox" checked={selected.has(result.id)} onChange={() => onToggle(result.id)} /><span><strong>{result.originalLabel}</strong><small>{formatDate(report.date)} · {result.valueText} {result.unit}</small></span><StatusPill status={getRangeStatus(result)} /></label>)}{results.length === 0 && <p className="empty-copy">Confirm report rows first to prepare a visit brief.</p>}</div>
-        <article className="visit-preview"><div className="visit-preview-head"><span><ClipboardList size={17} /> VISIT BRIEF</span><span>Private · not saved</span></div><h3>Questions to ask</h3>{questions.length ? <ul>{questions.map((question) => <li key={question}>{question}</li>)}</ul> : <p>Select a result to draft neutral questions from the report’s printed range.</p>}<div className="visit-included"><strong>Selected report details</strong>{chosen.map(({ report, result }) => <div key={result.id}><span>{result.originalLabel} · {formatDate(report.date)}</span><strong>{result.valueText} {result.unit} · {statusText[getRangeStatus(result)]}</strong><small>Printed interval: {result.referenceLow ?? 'not captured'}–{result.referenceHigh ?? 'not captured'} {result.unit}</small></div>)}</div><p className="visit-disclaimer">This brief helps organize a conversation; it does not interpret or recommend care.</p></article>
+        <article className="visit-preview"><div className="visit-preview-head"><span><ClipboardList size={17} /> VISIT BRIEF</span><span>Private · not saved</span></div><h3>Questions to ask</h3>{questions.length ? <ul>{questions.map((question) => <li key={question}>{question}</li>)}</ul> : <p>Select a result to draft neutral questions from the report’s printed range.</p>}<div className="visit-included"><strong>Selected report details</strong>{chosen.map(({ report, result }) => <div key={result.id}><span>{result.originalLabel} · {formatDate(report.date)}</span><strong>{result.valueText} {result.unit} · {statusText[getRangeStatus(result)]}</strong><small>Printed interval: {result.referenceLow ?? 'not captured'}–{result.referenceHigh ?? 'not captured'} {result.unit}</small><small className="visit-source">{result.sourceText ? `Source: ${report.fileName}, page ${result.pageNumber || 'not captured'} · “${result.sourceText}”` : `Source: ${report.fileName}; no source line was captured.`}</small></div>)}</div><p className="visit-disclaimer">This brief helps organize a conversation; it does not interpret or recommend care.</p></article>
       </div>
     </section>
   );

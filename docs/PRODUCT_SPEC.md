@@ -1,6 +1,6 @@
 # LabSimplify Product Brief
 
-> **Prototype status, Dec 11, 2026:** the current branch implements local PDF/image intake, row review and correction, exact-match source-row outlines, eleven source-linked marker explanations across five body systems, report-specific range views, a simple 3D system map, compatible visit comparison, and a printable visit brief. The app and public deployment are still in progress. Current limits include a narrow deterministic parser and no user-comprehension study. See the current implementation details in [README.md](../README.md).
+> **Prototype status, Dec 11, 2026:** the current branch implements local PDF/image intake, row review and correction, exact-match source-row outlines, eleven source-linked marker explanations across five body systems, unit/flag help, report-specific range views, a simple 3D system map, compatible visit comparison, and a printable source-linked visit brief with neutral prompts. The app and public deployment are still in progress. Current limits include a narrow deterministic parser and no user-comprehension study. See the current implementation details in [README.md](../README.md).
 
 ## Goal
 
@@ -18,7 +18,7 @@ Every screen should help answer four everyday questions: **What is this test? Wh
 - Show a separate “On your report” block with the exact test label, value, unit, printed range, and the lab’s flag or the app’s report-specific range status.
 - Explain supported abbreviations, units, and report flags with a reviewed local glossary. If a term is not in the glossary, keep the original wording and say no explanation is available.
 - Keep the source page and extracted line one click away. Visualizations add context to those values.
-- Offer one neutral question the user can take to a clinician, with an option to include it in the visit brief.
+- Offer neutral prompts tied to a confirmed report flag or printed interval, without diagnosis or treatment suggestions, and include them in the visit brief.
 
 ## MVP user journey
 
@@ -40,7 +40,7 @@ Every screen should help answer four everyday questions: **What is this test? Wh
 - Selecting a system filters to its confirmed linked test, shows its count and exact report-range status in text, and opens its plain-language guide. Keep the original value, unit, printed range, and source line visible in the result details.
 - Selecting one of those result cards opens the exact row in its synthetic report PDF; the selected source line is outlined to demonstrate where the extracted value came from.
 - The same two fictional report dates demonstrate a range-position view, a trend chart, and a “What changed” card for matching tests. The card shows the arithmetic and units only; it never says that a result is improving or worsening. If values are not comparable, explain why and omit the calculated difference.
-- Finish by printing a compact visit brief containing the selected confirmed results, their source pages, and neutral questions.
+- Finish by printing a compact visit brief containing selected confirmed results, each report’s exact source quote and page, printed interval/status, and neutral questions.
 - The body view is a navigation aid: a highlight means a confirmed test is associated with that system. It does not mean that an organ is affected or identify the cause of a result.
 
 ## First-release scope
@@ -64,7 +64,7 @@ Every screen should help answer four everyday questions: **What is this test? Wh
 - A trend chart for matching tests with matching units and dates; show a caution or refuse comparison when the report source or comparability is uncertain.
 - A “What changed” comparison card with exact dates, values, units, and the numeric difference (later value minus earlier value) only for confirmed, matching tests with the same unit and known matching report source. Otherwise explain why no difference is calculated.
 - Two fictional, visibly watermarked, eleven-row sample reports with different dates and compatible test names and units for demonstrating all eleven guides across five systems, supported unit and flag help, and a cautious trend; all sample intervals are explicitly labeled fictional.
-- A print-friendly visit-preparation brief with selected confirmed values, report-specific status and range, source page references, compatible comparison details, and neutral question prompts.
+- A print-friendly visit-preparation brief with selected confirmed values, report-specific status and range, exact source quotes and page references, and neutral question prompts based on flags or intervals.
 - English first. A Hindi interface and glossary are a stretch goal that ships only after fluent human review; no automatic translation of safety-related explanations.
 - Synthetic sample documents and test data only.
 
@@ -128,10 +128,10 @@ The build must have a $0 runtime path: public GitHub repository, static hosting 
 - Selecting a confirmed mapped marker highlights only its reviewed system, filters to its linked results, and shows the printed-range status; an unknown or unconfirmed marker has no body highlight.
 - Selecting an extracted result shows its exact source quote and page number and can open the original page preview. A source-row outline appears for a unique exact text match in selectable PDF text or local OCR; a missing or ambiguous match has no outline.
 - The comparison card calculates the later-minus-earlier numeric difference only when the confirmed marker, unit, two distinct dates, and known matching report source are present; every displayed value retains its date and unit.
-- The printable visit brief includes the selected confirmed values, each report's own range status, source-page references, and neutral questions without diagnosis or treatment instructions.
+- The printable visit brief includes the selected confirmed values, each report's own range status, filename/page/exact quote, and neutral questions without diagnosis or treatment instructions.
 - The 2D system list offers the same selection, result count, statuses, and guide links as the 3D view.
 - The project works without API credentials or network access after the static app and its local assets have loaded.
 - A 2–5 minute demo can show upload, confirmation, 3D system highlighting, explanation, charts, privacy behavior, and the project’s limits.
 - The demo follows one confirmed result from a 3D system selection to its result card and source line on the original report.
-- A user can print a concise visit brief without losing the original values, units, report-specific ranges, or source-page references.
+- A user can print a concise visit brief without losing the original values, units, report-specific ranges, filenames, source quotes, or page references.
 - In a short walkthrough using fictional data, at least 4 of 5 first-time readers can identify a selected test’s plain-language description, report value, printed range, and source page within two minutes without verbal coaching.

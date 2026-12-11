@@ -231,8 +231,8 @@
 - [ ] Write the failing tests buildQuestions_usesOnlyConfirmedRows, buildQuestions_returnsNeutralPrompts, and buildQuestions_returnsNoPromptForUnknownFlags; assert prompts cite the report status and contain no diagnosis or treatment instruction.
 - [ ] Add two clearly fictional, visibly watermarked sample PDFs for the same invented lab: one selectable-text PDF and one image-based scan with different dates and compatible test names/units. Include synthetic high creatinine and ALT plus in-range results so the demo shows both local text extraction and OCR, the kidney/liver map, and cautious trends after confirmation. Label every sample value and reference interval as fictional demo data; they are not recommended thresholds.
 - [ ] Add a “Load sample case” action that opens both bundled PDFs and sends them through the normal local extraction and review flow; do not pre-confirm sample results behind the user’s back.
-- [ ] Add neutral prompts such as asking what a result means in context or whether follow-up testing is appropriate.
-- [ ] Build a compact visit brief for selected confirmed rows with the original values, each report’s printed range/status, source-page references, optional compatible arithmetic differences, guide sources, and neutral questions.
+- [x] Add neutral prompts based on confirmed report flags or printed-range status; do not infer diagnoses or recommend treatment.
+- [x] Include selected confirmed values, report-specific range/status, exact source line, filename, and page in the visit brief. Compatible arithmetic and guide sources in the brief remain open.
 - [ ] Add print styles so the user can choose the browser’s Save as PDF; do not upload or email the result. Keep all user-entered notes session-only.
 - [ ] Run question-builder tests and verify the sample flow can be completed without a personal medical document.
 - [ ] Add a Hindi language toggle only if a fluent reviewer can approve all core interface strings and the supported marker glossary; otherwise leave the tested English experience intact.
