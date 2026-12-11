@@ -1,10 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
+import type { SourceBox } from '../report/model';
 
 const BASE = import.meta.env.BASE_URL;
 
-export function SourcePreview({ url, mimeType, pageNumber }: { url: string; mimeType: string; pageNumber: number }) {
+export function SourcePreview({ url, mimeType, pageNumber, sourceBox }: { url: string; mimeType: string; pageNumber: number; sourceBox?: SourceBox }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [error, setError] = useState('');
+  const highlightStyle = sourceBox ? {
+    left: `${sourceBox.x * 100}%`,
+    top: `${sourceBox.y * 100}%`,
+    width: `${sourceBox.width * 100}%`,
+    height: `${sourceBox.height * 100}%`,
+  } : undefined;
 
   useEffect(() => {
     if (mimeType.startsWith('image/')) return;
@@ -15,11 +22,14 @@ export function SourcePreview({ url, mimeType, pageNumber }: { url: string; mime
     async function drawPage() {
       try {
         const pdfjs = await import('pdfjs-dist');
+        if (!active) return;
         pdfjs.GlobalWorkerOptions.workerSrc = `${BASE}pdf.worker.min.mjs`;
         const loadingTask = pdfjs.getDocument({ url });
         destroyTask = () => { void loadingTask.destroy(); };
         const pdf = await loadingTask.promise;
+        if (!active) return;
         const page = await pdf.getPage(Math.max(1, pageNumber));
+        if (!active) return;
         const canvas = canvasRef.current;
         const context = canvas?.getContext('2d');
         if (!canvas || !context) throw new Error('This page could not be previewed in the current browser.');
@@ -43,6 +53,6 @@ export function SourcePreview({ url, mimeType, pageNumber }: { url: string; mime
     };
   }, [url, mimeType, pageNumber]);
 
-  if (mimeType.startsWith('image/')) return <img className="source-preview-image" src={url} alt={`Original report image, page ${pageNumber}`} />;
-  return <div className="source-preview-pdf">{error ? <p role="status">{error}</p> : <canvas ref={canvasRef} role="img" aria-label={`Original PDF page ${pageNumber}`} />}</div>;
+  if (mimeType.startsWith('image/')) return <div className="source-preview-pdf"><div className="source-preview-frame"><img className="source-preview-image" src={url} alt={`Original report image, page ${pageNumber}`} />{sourceBox && <span className="source-preview-highlight" style={highlightStyle} aria-hidden="true" />}</div></div>;
+  return <div className="source-preview-pdf">{error ? <p role="status">{error}</p> : <div className="source-preview-frame"><canvas ref={canvasRef} role="img" aria-label={`Original PDF page ${pageNumber}`} />{sourceBox && <span className="source-preview-highlight" style={highlightStyle} aria-hidden="true" />}</div>}</div>;
 }

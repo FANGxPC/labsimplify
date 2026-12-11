@@ -19,7 +19,13 @@ After reviewing the rows, the prototype can:
 - Prepare a printable brief with selected values and neutral questions for a clinician.
 - Clear the active report session and revoke local page previews.
 
-The 3D figure is an original, simple geometry illustration. A highlight means that a confirmed test is associated with a body system; it does not show disease or locate a problem. The quoted source line is shown beside the original page. This prototype does not draw an approximate highlight over the page.
+The 3D figure is an original, simple geometry illustration. A highlight means that a confirmed test is associated with a body system; it does not show disease or locate a problem. The quoted source line is shown beside the original page. The page preview outlines a row only when its normalized text matches exactly one positioned PDF-text or OCR line. If a unique match cannot be verified, the quote remains visible and no outline is drawn.
+
+The screenshots show the same source-row outline working with the synthetic scanned and selectable-text PDFs:
+
+![Fictional scanned report with the matched row outlined beside the 3D body-system map](docs/screenshots/scanned-source-row-highlight.png)
+
+![Fictional selectable-text report with the matched row outlined beside the 3D body-system map](docs/screenshots/selectable-source-row-highlight.png)
 
 ## Run locally
 
@@ -88,4 +94,4 @@ More detail is in [Asset credits](docs/ASSET_CREDITS.md) and [Third-party notice
 - **Category fit:** Social Impact.
 - **STEM demonstrated:** local document rendering and OCR, deterministic pattern parsing, report-specific range comparison, cautious time-series arithmetic, and interactive 3D visualization.
 
-The prototype does not claim AR/VR, generative medical AI, a diagnosis model, or measured health outcomes. See [Hackathon alignment](docs/HACKATHON_ALIGNMENT.md), [the Devpost draft](docs/DEVPOST_SUBMISSION.md), and the dated [build log](docs/BUILD_LOG.md). The hosted demo, public screenshots, and 2–5 minute video still need to be prepared before submission.
+The prototype does not claim AR/VR, generative medical AI, a diagnosis model, or measured health outcomes. See [Hackathon alignment](docs/HACKATHON_ALIGNMENT.md), [the Devpost draft](docs/DEVPOST_SUBMISSION.md), and the dated [build log](docs/BUILD_LOG.md). Source-row evidence screenshots are committed; the hosted demo and 2–5 minute video still need to be prepared before submission.

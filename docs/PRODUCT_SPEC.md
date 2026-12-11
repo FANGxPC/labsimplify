@@ -1,6 +1,6 @@
 # LabSimplify Product Brief
 
-> **Prototype status, Dec 11, 2026:** the current branch implements local PDF/image intake, row review and correction, four source-linked marker explanations, report-specific range views, a simple 3D system map, compatible visit comparison, and a printable visit brief. The app and public deployment are still in progress. Current limits include a narrow deterministic parser, no coordinate-based row highlight, and no user-comprehension study. See the current implementation details in [README.md](../README.md).
+> **Prototype status, Dec 11, 2026:** the current branch implements local PDF/image intake, row review and correction, exact-match source-row outlines, four source-linked marker explanations, report-specific range views, a simple 3D system map, compatible visit comparison, and a printable visit brief. The app and public deployment are still in progress. Current limits include a narrow deterministic parser and no user-comprehension study. See the current implementation details in [README.md](../README.md).
 
 ## Goal
 
@@ -28,7 +28,7 @@ Every screen should help answer four everyday questions: **What is this test? Wh
 4. The user reviews and corrects each row. Uncertain values remain unclassified until confirmed.
 5. A simple-language overview explains supported test names and abbreviations, and shows confirmed values only against the reference range printed on the same report.
 6. The user opens a 3D body-system explorer that highlights systems linked to confirmed markers in a reviewed mapping catalog. Selecting a region filters the results and opens the related marker guide. A keyboard-friendly list offers the same navigation.
-7. Selecting a result shows the exact quoted source line and page number. The user can open a local preview of the original page. The current prototype does not draw a bounding box over the matching line.
+7. Selecting a result shows the exact quoted source line and page number. The local original-page preview outlines the row only when its normalized text matches exactly one positioned PDF-text or OCR line. If that match is absent or ambiguous, the quote and page remain available without an outline.
 8. The user compares compatible dated reports in a “What changed” card, with exact values and units. The app makes no better/worse judgment and suppresses the calculated difference when test identity, unit, date, or report source cannot be matched safely.
 9. The user can print a visit-preparation brief with confirmed values, source-page references, comparison notes, and neutral questions for a clinician.
 10. The user can clear the current session at any time. Nothing is saved to an account or sent to an application server.
@@ -55,7 +55,7 @@ Every screen should help answer four everyday questions: **What is this test? Wh
 - A curated, source-linked glossary for a limited set of common markers.
 - A plain-language term guide for the abbreviations, units, range labels, and report flags in the supported markers and fictional sample reports.
 - A two-level explanation card: one short everyday-language explanation by default, with sourced context available on demand.
-- A “Where this came from” evidence panel that shows the exact source quote and page number and can open a local original-page preview. Coordinate-based row highlighting is deferred.
+- A “Where this came from” evidence panel that shows the exact source quote and page number and can open a local original-page preview. The preview outlines a uniquely matched positioned PDF-text or OCR line; no outline is drawn when that match is missing or ambiguous.
 - An interactive 3D body-system map driven by a reviewed, explicit test-to-system mapping. It highlights the system associated with a confirmed marker and filters the result list when selected.
 - A selected or flagged system gets one clear highlight and a count of its confirmed linked results; individual result statuses remain textual and come from the report's printed ranges.
 - An always-visible button list that provides the same body-system navigation as the 3D scene, including when WebGL is unavailable or the user prefers to avoid rotating the model.
@@ -95,7 +95,7 @@ Every screen should help answer four everyday questions: **What is this test? Wh
 - Keep the model illustrative. Do not claim anatomical precision or use the 3D scene to interpret medical images.
 - Provide a 2D list with identical information and controls; offer a static view when reduced motion is enabled.
 - Display the OCR source line beside each proposed extraction and require user confirmation before charts or summaries use it.
-- Keep source coordinates as provenance only. When an exact highlight cannot be resolved, show the original quote and page without drawing an approximate box.
+- Keep source coordinates as provenance only. Draw an outline only for a unique normalized exact-text match to a positioned PDF-text or OCR line. When the match cannot be resolved uniquely, show the original quote and page without an outline.
 - Do not show a numeric OCR-confidence percentage to users. Use clear review language for uncertain fields and let people compare the extraction with the source.
 - A “What changed” card reports arithmetic, not clinical meaning. Do not label a change as better, worse, improving, or declining; retain each report’s own printed-range status.
 
@@ -126,7 +126,7 @@ The build must have a $0 runtime path: public GitHub repository, static hosting 
 - Missing or uncertain ranges never receive an inferred status.
 - A chart never compares mismatched tests or units without an explicit caution.
 - Selecting a confirmed mapped marker highlights only its reviewed system, filters to its linked results, and shows the printed-range status; an unknown or unconfirmed marker has no body highlight.
-- Selecting an extracted result shows its exact source quote and page number and can open the original page preview. A source-row bounding box is a future improvement, not part of this checkpoint.
+- Selecting an extracted result shows its exact source quote and page number and can open the original page preview. A source-row outline appears for a unique exact text match in selectable PDF text or local OCR; a missing or ambiguous match has no outline.
 - The comparison card calculates the later-minus-earlier numeric difference only when the confirmed marker, unit, two distinct dates, and known matching report source are present; every displayed value retains its date and unit.
 - The printable visit brief includes the selected confirmed values, each report's own range status, source-page references, and neutral questions without diagnosis or treatment instructions.
 - The 2D system list offers the same selection, result count, statuses, and guide links as the 3D view.

@@ -8,7 +8,7 @@
 
 **Current Tech Stack:** React, TypeScript, Vite, Three.js, PDF.js, Tesseract.js, Recharts, Lucide React, and Python ReportLab/Pillow for regenerating the fictional PDFs. GitHub Pages remains a deployment target. Automated testing packages were omitted under the active instruction not to add or run tests unless requested.
 
-**Current implementation status:** first local demo checkpoint is working on `codex/labsimplify-prototype`. See [README](../../../README.md) and [BUILD_LOG](../../BUILD_LOG.md) for what is implemented and what remains. The initial plan describes the desired full prototype; incomplete items remain open.
+**Current implementation status:** local demo and exact-match source-row outline checkpoint are working on `codex/labsimplify-prototype`. See [README](../../../README.md) and [BUILD_LOG](../../BUILD_LOG.md) for what is implemented and what remains. The initial plan describes the desired full prototype; incomplete items remain open.
 
 **Spec:** docs/PRODUCT_SPEC.md
 
@@ -140,9 +140,9 @@
 
 - [ ] Write the failing tests parseRows_readsValueUnitAndPrintedRange, parseRows_preservesOriginalSourceLine, parseRows_handlesDecimalAndFlag, and parseRows_marksAmbiguousOrMissingRangeForReview; assert exact parsed fields and parserReviewState for each synthetic fixture.
 - [ ] Parse test labels using an explicit local synonym table; retain the exact raw source line next to each proposed extraction.
-- [ ] Attach a SourceAnchor by matching parsed row tokens to positioned PDF/OCR tokens; if matching fails, keep the exact quote and page number with no box coordinates.
+- [x] Attach an optional source box only when the normalized parsed source line matches exactly one positioned PDF/OCR line; missing or repeated matches keep the exact quote and page number with no box coordinates.
 - [ ] Derive parser review state from recognizable row structure and OCR signal; low-confidence fields remain visibly unconfirmed and no numeric confidence percentage is shown to users.
-- [ ] Build “Where this came from” so selecting a result opens its source page, scrolls the matched row into view, and outlines only a verified source box. Keep the quoted line visible beside the page.
+- [x] Build “Where this came from” so selecting a result opens its source page and outlines only a unique verified source box. Keep the quoted line visible beside the page.
 - [ ] Implement an editable review table that requires every included row to be confirmed before enabling “Explain my results.”
 - [ ] Ensure React state owns the file and parsed text for the current session only; clear-session removes all document-derived state.
 - [ ] Write the failing interaction tests reviewReport_blocksUnconfirmedRows, resultEditor_changesOnlySelectedField, resultEvidence_opensMatchedSourceRow, resultEvidence_showsQuoteWhenBoundsUnavailable, reviewReport_allowsManualEntry, and clearSession_removesFileAndParsedData; assert source traceability, safe fallback, and removal of all report data after clearing.
@@ -264,7 +264,7 @@
 - [ ] Build the static app and deploy it to GitHub Pages, which is available for public repositories on GitHub Free. Keep the deployment workflow on standard GitHub-hosted runners; these are free for public repositories.
 - [ ] Update acknowledgments with actual library versions, licenses, data/content sources, and AI tools actually used; do not list planned tools as used until they are used.
 - [ ] Capture a screenshot of the results view with the body map and confirmed results side by side, plus a screenshot of the equivalent 2D system list.
-- [ ] Capture an evidence-path screenshot showing a selected 3D system, its confirmed result card, and the matching source row highlighted in the local report preview.
+- [x] Capture evidence-path screenshots showing a selected 3D system, confirmed result, and matching source row highlighted for the synthetic scanned and selectable-text PDFs.
 - [ ] Record a 2–5 minute demo: open the fictional report pair, verify OCR, correct one field, select kidney and liver associations in the 3D map, show the linked result count and printed-range status, open a result’s highlighted source row, show a compatible “What changed” card, inspect range and trend views, print the visit brief, clear data, and explain the map’s limits.
 - [ ] Run a five-person comprehension walkthrough using fictional reports only. Ask each person to find what one test measures, its reported value/unit/range, the source page, and one question for a clinician. Record where people hesitate and fix the most common wording/navigation issue; do not collect personal health information or present this as clinical validation.
 - [ ] Complete all seven fields in docs/DEVPOST_SUBMISSION.md with verified links and descriptions of the shipped app; remove planning language from the final write-up.
@@ -275,10 +275,10 @@
 
 ## Suggested Build Schedule
 
-This schedule is the initial plan. The first local checkpoint now includes the app shell, browser-side import/OCR, row review, starter guide, body map, comparisons, and visit brief. Remaining items below still need to be built or verified and should be re-dated only when work is actually done.
+This schedule is the initial plan. The first two local checkpoints include the app shell, browser-side import/OCR, row review, source-row outlines, starter guide, body map, comparisons, and visit brief. Remaining items below still need to be built or verified and should be re-dated only when work is actually done.
 
 - Dec 11–12: freeze the user problem and core scope; build the app shell, report model, and synthetic report pair.
-- Dec 13–14: build PDF/image intake, OCR source coordinates, evidence panel, and manual confirmation flow.
+- Dec 13–14: broaden parser coverage, refine the reviewed marker and term guide, and capture first-time-reader feedback.
 - Dec 15: write and source-check plain-language marker and term guides.
 - Dec 16: connect the 3D map to confirmed marker data and add range, trend, and “What changed” views.
 - Dec 17: feature freeze; run accessibility, privacy, and comprehension checks and fix blocking issues.

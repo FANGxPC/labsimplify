@@ -79,13 +79,13 @@ function ResultCard({ result, onClick, selected }: { result: LabResult; onClick:
   );
 }
 
-function SourceDisclosure({ report, pageNumber }: { report: ReportVisit; pageNumber: number }) {
+function SourceDisclosure({ report, pageNumber, sourceBox }: { report: ReportVisit; pageNumber: number; sourceBox?: LabResult['sourceBox'] }) {
   const [open, setOpen] = useState(false);
   return (
     <details className="source-page source-preview-toggle" onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary>View original report page</summary>
-      {open && <Suspense fallback={<p className="source-loading">Opening the report page…</p>}><SourcePreview url={report.sourceUrl!} mimeType={report.sourceMimeType ?? 'application/pdf'} pageNumber={pageNumber || 1} /></Suspense>}
-      <p className="source-preview-caption">Original page preview. The quoted row is shown above; this prototype does not draw an approximate highlight.</p>
+      {open && <Suspense fallback={<p className="source-loading">Opening the report page…</p>}><SourcePreview url={report.sourceUrl!} mimeType={report.sourceMimeType ?? 'application/pdf'} pageNumber={pageNumber || 1} sourceBox={sourceBox} /></Suspense>}
+      <p className="source-preview-caption">{sourceBox ? 'The outline marks the exact source row matched to this result.' : 'The quoted source is shown above. No outline appears when a text match cannot be verified.'}</p>
     </details>
   );
 }
@@ -105,7 +105,7 @@ function GuidePanel({ result, reports }: { result: LabResult; reports: ReportVis
       <div className="source-title"><span><FileText size={15} /> Where this came from</span><span>Page {result.pageNumber || '—'}</span></div>
       <blockquote className="source-quote">{result.sourceText || 'No source line was captured. Please check this value against the original document.'}</blockquote>
       <div className="source-origin"><span className="origin-dot" /><SourceKindLabel kind={result.sourceKind} /></div>
-      {sourceReport?.sourceUrl && result.pageNumber > 0 && <SourceDisclosure report={sourceReport} pageNumber={result.pageNumber} />}
+      {sourceReport?.sourceUrl && result.pageNumber > 0 && <SourceDisclosure report={sourceReport} pageNumber={result.pageNumber} sourceBox={result.sourceBox} />}
       {sourcePage && <details className="source-page"><summary>View text read from this page</summary><pre>{sourcePage.text}</pre></details>}
       {guide && <a className="guide-source-link" href={guide.sourceUrl} target="_blank" rel="noreferrer">Read the source: {guide.sourceLabel} <ArrowUpRight size={14} /></a>}
     </aside>

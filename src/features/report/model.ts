@@ -2,6 +2,13 @@ export type RangeStatus = 'below' | 'within' | 'above' | 'needs-review';
 export type SourceKind = 'selectable-text' | 'local-ocr' | 'synthetic-sample' | 'manual-entry';
 export type BodySystemId = 'kidney' | 'liver' | 'glucose' | 'blood' | 'circulation' | 'other';
 
+export interface SourceBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface LabResult {
   id: string;
   reportId: string;
@@ -14,6 +21,7 @@ export interface LabResult {
   referenceHigh?: number;
   reportFlag?: string;
   sourceText: string;
+  sourceBox?: SourceBox;
   pageNumber: number;
   sourceKind: SourceKind;
   confirmed: boolean;

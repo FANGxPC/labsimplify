@@ -295,9 +295,11 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .source-page pre { max-height: 120px; overflow: auto; padding: 8px; border-radius: 4px; background: #f3f5f0; white-space: pre-wrap; color: #66756f; font-family: inherit; font-size: 8px; line-height: 1.5; }
 .source-preview-toggle { margin-top: 9px; }
 .source-preview-pdf { max-height: 360px; overflow: auto; margin-top: 8px; border: 1px solid #e2e7e1; border-radius: 4px; background: #ecefeb; text-align: center; }
-.source-preview-pdf canvas { display: block; width: min(100%, 560px); height: auto; margin: 0 auto; }
+.source-preview-frame { position: relative; display: block; width: min(100%, 560px); margin: 0 auto; }
+.source-preview-pdf canvas { display: block; width: 100%; height: auto; margin: 0 auto; }
+.source-preview-highlight { position: absolute; z-index: 1; border: 2px solid #c15e4a; border-radius: 3px; background: rgb(220 123 91 / 12%); box-shadow: 0 0 0 2px rgb(255 255 255 / 70%); pointer-events: none; }
 .source-preview-pdf p, .source-loading { padding: 12px; color: #71817a; font-size: 8px; }
-.source-preview-image { display: block; width: 100%; max-height: 360px; object-fit: contain; margin-top: 8px; border: 1px solid #e2e7e1; background: #ecefeb; }
+.source-preview-image { display: block; width: 100%; height: auto; background: #ecefeb; }
 .source-preview-caption { margin: 6px 0 0; color: #87938c; font-size: 7px; line-height: 1.5; }
 .guide-source-link { width: fit-content; display: flex; align-items: center; gap: 4px; margin-top: 10px; color: #3d7b6c; text-decoration: none; font-size: 8px; }
 .guide-source-link:hover { text-decoration: underline; }

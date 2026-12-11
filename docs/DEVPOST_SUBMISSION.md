@@ -14,7 +14,7 @@ The browser reads selectable PDF text locally or uses bundled OCR for image-only
 
 LabSimplify is free and does not use an account, paid API, hosted AI, or report-upload server. It is for education and appointment preparation. It does not diagnose, recommend treatment, or decide what a result means for an individual.
 
-All bundled sample reports and their values and intervals are fictional. The current guide covers four markers. The body figure is an illustrative association guide, not a clinical anatomy model. The current source view shows the exact quoted line and original page preview; it does not draw a bounding-box highlight.
+All bundled sample reports and their values and intervals are fictional. The current guide covers four markers. The body figure is an illustrative association guide, not a clinical anatomy model. The source view shows the exact quoted line and original page preview, with an outline only when normalized text matches one positioned PDF-text or OCR line uniquely.
 
 ## 3. Technical implementation
 

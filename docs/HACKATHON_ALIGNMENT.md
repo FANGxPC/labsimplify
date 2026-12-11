@@ -3,7 +3,7 @@
 **Event dates:** Nov 30–Dec 19, 2026
 **Submission deadline supplied for this project:** Dec 19, 2026, 1:30 PM IST
 **Submission target:** Dec 19, 2026, 11:30 AM IST, leaving a two-hour buffer.
-**Prototype status:** working local implementation on `codex/labsimplify-prototype`; not merged or hosted. The Devpost video, screenshots, live demo, and submitter eligibility check are pending.
+**Prototype status:** working implementation on `codex/labsimplify-prototype`; not merged or hosted. Source-row evidence screenshots are committed. The hosted demo, Devpost video, final presentation captures, and submitter eligibility check are pending.
 
 ## Project position
 
@@ -20,12 +20,12 @@
 
 1. Start the fictional case. A selectable-text PDF and a raster-only scan pass through the same in-browser import flow.
 2. Review and correct test names, values, units, dates, and printed ranges. Rows stay unconfirmed until a user confirms them.
-3. Explore the confirmed values against the report’s own intervals and open the source quote and original PDF page preview.
+3. Explore the confirmed values against the report’s own intervals and open the source quote and original PDF page preview. The preview outlines the matched row only when the normalized source text maps uniquely to a positioned line.
 4. Select kidney, liver, glucose, blood, or circulation links in a rotatable, schematic 3D figure. The system button list provides the same navigation and remains available for keyboard use.
 5. Compare two fictional reports, see matching values plotted by date, and view exact later-minus-earlier arithmetic when the test, units, dates, and known lab match.
 6. Prepare and print a visit brief containing selected report values and neutral questions.
 
-The original page preview currently does not draw a bounding box over the source row. It shows the exact quoted line and page number separately. The map’s highlight means a test is associated with that system; it does not mean the organ is diseased or identify the cause of a result.
+The original page preview outlines a row only when normalized source text matches exactly one positioned PDF-text or OCR line on that page. If the text is missing or ambiguous, the app shows the quote and page number without an outline. The map’s highlight means a test is associated with that system; it does not mean the organ is diseased or identify the cause of a result.
 
 ## Judging criteria and honest evidence
 
@@ -35,7 +35,7 @@ The original page preview currently does not draw a bounding box over the source
 | Innovation & creativity | The demo connects report text, user confirmation, source quote, a system map, range status, report comparison, and a visit brief in one free local flow. | Confirm that the complete flow works with a range of document layouts and devices. |
 | Technical implementation & STEM relevance | PDF.js rendering/text, Tesseract.js OCR, deterministic parsing, report-specific range logic, compatible arithmetic, and a Three.js scene. | More parser coverage and broad document testing; the current parser is intentionally narrow. |
 | Functionality & execution | Fictional digital and scanned reports, correction/confirmation, 3D navigation, comparison, and print view. | Record a clean 2–5 minute walkthrough and capture screenshots from the final build. |
-| Presentation & documentation | Public source branch, README, privacy, asset, license, hackathon, and Devpost drafts. | Public hosted demo, screenshot evidence, final Devpost links, and video. |
+| Presentation & documentation | Public source branch, README, privacy, asset, license, hackathon, and Devpost drafts; source-row screenshots for selectable and scanned PDFs. | Public hosted demo, final presentation captures, final Devpost links, and video. |
 
 Do not present a future walkthrough, planned feature, or synthetic sample value as measured impact or medical guidance.
 

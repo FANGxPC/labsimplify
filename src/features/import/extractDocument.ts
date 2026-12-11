@@ -1,6 +1,6 @@
 import { createWorker, OEM } from 'tesseract.js';
-import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist';
-import type { LabResult, ReportVisit, SourceKind } from '../report/model';
+import { getDocument, GlobalWorkerOptions, type PageViewport } from 'pdfjs-dist';
+import type { LabResult, ReportVisit, SourceBox, SourceKind } from '../report/model';
 
 export interface ExtractProgress {
   message: string;
@@ -11,6 +11,21 @@ interface ExtractedPage {
   pageNumber: number;
   text: string;
   sourceKind: SourceKind;
+  lines?: PositionedLine[];
+}
+
+interface PositionedLine {
+  text: string;
+  sourceBox?: SourceBox;
+}
+
+interface OcrLine {
+  text: string;
+  bbox: { x0: number; y0: number; x1: number; y1: number };
+}
+
+interface OcrData {
+  blocks: Array<{ paragraphs: Array<{ lines: OcrLine[] }> }> | null;
 }
 
 const MAX_FILE_BYTES = 15 * 1024 * 1024;
@@ -31,20 +46,80 @@ function makeOcrWorker(onProgress: (progress: ExtractProgress) => void) {
   });
 }
 
-function groupPdfText(items: Array<{ str?: string; transform?: number[]; width?: number }>): string {
-  const lines = new Map<number, Array<{ x: number; text: string }>>();
+function sourceBox(left: number, top: number, right: number, bottom: number, pageWidth: number, pageHeight: number): SourceBox | undefined {
+  if (![left, top, right, bottom, pageWidth, pageHeight].every(Number.isFinite) || pageWidth <= 0 || pageHeight <= 0) return undefined;
+  const x = Math.max(0, Math.min(1, Math.min(left, right) / pageWidth));
+  const y = Math.max(0, Math.min(1, Math.min(top, bottom) / pageHeight));
+  const x2 = Math.max(0, Math.min(1, Math.max(left, right) / pageWidth));
+  const y2 = Math.max(0, Math.min(1, Math.max(top, bottom) / pageHeight));
+  if (x2 <= x || y2 <= y) return undefined;
+  return { x, y, width: x2 - x, height: y2 - y };
+}
+
+function mergeSourceBoxes(boxes: Array<SourceBox | undefined>): SourceBox | undefined {
+  const valid = boxes.filter((box): box is SourceBox => Boolean(box));
+  if (!valid.length) return undefined;
+  const left = Math.min(...valid.map((box) => box.x));
+  const top = Math.min(...valid.map((box) => box.y));
+  const right = Math.max(...valid.map((box) => box.x + box.width));
+  const bottom = Math.max(...valid.map((box) => box.y + box.height));
+  return { x: left, y: top, width: right - left, height: bottom - top };
+}
+
+function groupPdfText(items: Array<{ str?: string; transform?: number[]; width?: number; height?: number }>, viewport: PageViewport): PositionedLine[] {
+  const lines = new Map<number, Array<{ x: number; text: string; box?: SourceBox }>>();
   for (const item of items) {
     if (!item.str?.trim() || !item.transform) continue;
     const y = Math.round(item.transform[5] / 2) * 2;
     const line = lines.get(y) ?? [];
-    line.push({ x: item.transform[4], text: item.str.trim() });
+    const itemWidth = item.width ?? 0;
+    const itemHeight = item.height ?? Math.abs(item.transform[3] ?? 0);
+    let box: SourceBox | undefined;
+    if (itemWidth > 0 && itemHeight > 0) {
+      const left = item.transform[4];
+      const bottom = item.transform[5] - itemHeight;
+      const right = left + itemWidth;
+      const top = item.transform[5];
+      const corners = [
+        viewport.convertToViewportPoint(left, bottom),
+        viewport.convertToViewportPoint(right, bottom),
+        viewport.convertToViewportPoint(right, top),
+        viewport.convertToViewportPoint(left, top),
+      ];
+      box = sourceBox(
+        Math.min(...corners.map((point) => point[0])),
+        Math.min(...corners.map((point) => point[1])),
+        Math.max(...corners.map((point) => point[0])),
+        Math.max(...corners.map((point) => point[1])),
+        viewport.width,
+        viewport.height,
+      );
+    }
+    line.push({ x: item.transform[4], text: item.str.trim(), box });
     lines.set(y, line);
   }
   return [...lines.entries()]
     .sort(([a], [b]) => b - a)
-    .map(([, line]) => line.sort((a, b) => a.x - b.x).map((part) => part.text).join(' '))
-    .filter(Boolean)
-    .join('\n');
+    .map(([, line]) => {
+      const parts = line.sort((a, b) => a.x - b.x);
+      return { text: parts.map((part) => part.text).join(' '), sourceBox: mergeSourceBoxes(parts.map((part) => part.box)) };
+    })
+    .filter((line) => Boolean(line.text.trim()));
+}
+
+function extractOcrLines(data: OcrData, width: number, height: number): PositionedLine[] {
+  return (data.blocks ?? []).flatMap((block) => block.paragraphs.flatMap((paragraph) => paragraph.lines)).map((line) => ({
+    text: line.text,
+    sourceBox: sourceBox(line.bbox.x0, line.bbox.y0, line.bbox.x1, line.bbox.y1, width, height),
+  })).filter((line) => Boolean(line.text.trim()));
+}
+
+function matchingSourceBox(text: string, lines: PositionedLine[] | undefined): SourceBox | undefined {
+  const normalize = (value: string) => value.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const target = normalize(text);
+  if (!target) return undefined;
+  const matches = lines?.filter((line) => line.sourceBox && normalize(line.text) === target) ?? [];
+  return matches.length === 1 ? matches[0].sourceBox : undefined;
 }
 
 async function readImage(file: File, pageNumber: number, onProgress: (progress: ExtractProgress) => void): Promise<ExtractedPage> {
@@ -60,8 +135,8 @@ async function readImage(file: File, pageNumber: number, onProgress: (progress: 
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     bitmap.close();
     onProgress({ message: 'Reading the image on this device', percent: 10 });
-    const { data } = await worker.recognize(canvas);
-    return { pageNumber, text: data.text, sourceKind: 'local-ocr' };
+    const { data } = await worker.recognize(canvas, {}, { blocks: true });
+    return { pageNumber, text: data.text, sourceKind: 'local-ocr', lines: extractOcrLines(data, canvas.width, canvas.height) };
   } finally {
     await worker.terminate();
   }
@@ -82,9 +157,11 @@ async function readPdf(file: File, onProgress: (progress: ExtractProgress) => vo
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
       const page = await pdf.getPage(pageNumber);
       const content = await page.getTextContent();
-      const text = groupPdfText(content.items as Array<{ str?: string; transform?: number[]; width?: number }>);
+      const pageViewport = page.getViewport({ scale: 1 });
+      const lines = groupPdfText(content.items as Array<{ str?: string; transform?: number[]; width?: number; height?: number }>, pageViewport);
+      const text = lines.map((line) => line.text).join('\n');
       if (text.replace(/\s/g, '').length >= 20) {
-        pages.push({ pageNumber, text, sourceKind: 'selectable-text' });
+        pages.push({ pageNumber, text, sourceKind: 'selectable-text', lines });
       } else {
         if (!ocrWorker) ocrWorker = await makeOcrWorker(onProgress);
         const viewport = page.getViewport({ scale: 1.5 });
@@ -94,8 +171,8 @@ async function readPdf(file: File, onProgress: (progress: ExtractProgress) => vo
         const context = canvas.getContext('2d');
         if (!context) throw new Error(`Page ${pageNumber} could not be prepared for local OCR.`);
         await page.render({ canvas, canvasContext: context, viewport }).promise;
-        const result = await ocrWorker.recognize(canvas);
-        pages.push({ pageNumber, text: result.data.text, sourceKind: 'local-ocr' });
+        const result = await ocrWorker.recognize(canvas, {}, { blocks: true });
+        pages.push({ pageNumber, text: result.data.text, sourceKind: 'local-ocr', lines: extractOcrLines(result.data, canvas.width, canvas.height) });
       }
       onProgress({ message: `Reading page ${pageNumber} of ${pdf.numPages} in this browser`, percent: Math.round((pageNumber / pdf.numPages) * 100) });
     }
@@ -124,7 +201,8 @@ function parseRows(pages: ExtractedPage[], reportId: string): LabResult[] {
   const rowPattern = /^([A-Za-z][A-Za-z0-9 ()/%-]{1,42}?)\s+([<>]?\s*\d+(?:[.,]\d+)?)\s*([A-Za-z%µμ/0-9^._-]+)\s+(?:(?:ref(?:erence)?(?:\s+(?:interval|range))?\s*:?\s*))?([<>]?\s*\d+(?:[.,]\d+)?)\s*(?:-|–|—|to)\s*([<>]?\s*\d+(?:[.,]\d+)?)(?:\s+(H|L|High|Low))?$/i;
   for (const page of pages) {
     for (const line of page.text.split(/\r?\n/).map((entry) => entry.trim()).filter(Boolean)) {
-      const match = line.replace(/\s+/g, ' ').match(rowPattern);
+      const sourceLine = line.replace(/\s+/g, ' ');
+      const match = sourceLine.match(rowPattern);
       if (!match) continue;
       const label = match[1].trim().replace(/\s+(?:ref(?:erence)?|range)$/i, '');
       const number = (value: string) => Number(value.replace(',', '.').replace(/[<>\s]/g, ''));
@@ -140,7 +218,8 @@ function parseRows(pages: ExtractedPage[], reportId: string): LabResult[] {
         referenceLow: /^[<>]/.test(match[4]) ? undefined : number(match[4]),
         referenceHigh: /^[<>]/.test(match[5]) ? undefined : number(match[5]),
         reportFlag: match[6],
-        sourceText: line,
+        sourceText: sourceLine,
+        sourceBox: matchingSourceBox(sourceLine, page.lines),
         pageNumber: page.pageNumber,
         sourceKind: page.sourceKind,
         confirmed: false,
