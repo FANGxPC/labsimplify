@@ -23,7 +23,7 @@
 3. Explore confirmed values against the report’s own intervals. Open a result’s source quote and original PDF page preview, or expand help for a supported unit and H/L report flag. The preview outlines the matched row only when normalized source text maps uniquely to a positioned line. Unit and flag help explains the report’s labels and does not diagnose or infer a cause.
 4. Select kidney, liver, glucose, blood, or circulation links in a rotatable, schematic 3D figure. The eleven-row sample includes eGFR, hemoglobin, WBC, platelets, total cholesterol, HDL, and LDL, so all five system views contain confirmed markers. The system button list provides the same navigation and remains available for keyboard use.
 5. Compare two fictional reports, see matching values plotted by date, and view exact later-minus-earlier arithmetic when the test, units, dates, and known lab match.
-6. Prepare and print a visit brief containing selected values, each source filename/page/quote, report-specific ranges, and neutral questions tied to report flags or printed intervals.
+6. Prepare and print a visit brief containing selected values, each source filename/page/quote, report-specific ranges, neutral questions tied to report flags or printed intervals, and an optional session-only personal note.
 
 The original page preview outlines a row only when normalized source text matches exactly one positioned PDF-text or OCR line on that page. If the text is missing or ambiguous, the app shows the quote and page number without an outline. The map’s highlight means a test is associated with that system; it does not mean the organ is diseased or identify the cause of a result.
 

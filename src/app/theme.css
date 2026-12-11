@@ -376,6 +376,13 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .visit-preview h3 { margin-top: 14px; }
 .visit-preview > p { color: #718279; font-size: 9px; line-height: 1.55; }
 .visit-preview ul { display: grid; gap: 7px; margin: 0; padding-left: 17px; color: #536f64; font-size: 10px; line-height: 1.5; }
+.visit-note { display: grid; gap: 6px; margin-top: 13px; padding-top: 11px; border-top: 1px solid #e5ece4; }
+.visit-note label { display: flex; gap: 5px; align-items: baseline; color: #526e63; font-size: 10px; font-weight: 650; }
+.visit-note label span, .visit-note-help { color: #89968f; font-size: 9px; font-weight: 400; }
+.visit-note textarea { width: 100%; min-height: 68px; resize: vertical; padding: 8px; border: 1px solid #dfe8df; border-radius: 4px; background: white; color: #40594f; font: inherit; font-size: 10px; line-height: 1.5; }
+.visit-note textarea:focus-visible { outline: 2px solid #5c9784; outline-offset: 2px; }
+.visit-note-help { margin: 0; line-height: 1.45; }
+.visit-note-print { display: none; }
 .visit-included { display: grid; gap: 8px; margin-top: 15px; padding-top: 12px; border-top: 1px solid #e5ece4; }
 .visit-included > strong { color: #6f8478; font-size: 9px; letter-spacing: .07em; text-transform: uppercase; }
 .visit-included > div { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; padding: 8px 0; border-bottom: 1px solid #e9eee8; }
@@ -523,5 +530,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .visit-layout { display: block; }
   .visit-preview { border: 0; background: white; padding: 0; }
   .visit-preview-head { color: #333; }
+  .visit-note textarea, .visit-note-help { display: none !important; }
+  .visit-note-print { display: block; min-height: 24px; padding: 7px 0; border-bottom: 1px solid #ddd; color: #333; font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
   .visit-included, .visit-preview ul { break-inside: avoid; }
 }

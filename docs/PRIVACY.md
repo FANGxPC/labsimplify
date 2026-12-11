@@ -6,7 +6,7 @@ LabSimplify is a browser-only prototype. It has no backend, account, analytics, 
 
 1. The user chooses a PDF or image through the browser file picker, or opens one of the public fictional sample PDFs.
 2. PDF.js reads the selected PDF in the page. It extracts selectable text and renders scanned pages to a local canvas. Tesseract.js reads scanned pages and images in a local worker.
-3. The parsed text, source quotes, dates, and corrected rows stay in React memory for the current page session.
+3. The parsed text, source quotes, dates, corrected rows, and any optional visit note stay in React memory for the current page session.
 4. A temporary browser object URL lets PDF.js preview the original page. Clearing the session revokes these object URLs and resets the report state.
 
 The OCR worker uses same-origin worker, WebAssembly, and English language files. Its `cacheMethod` is set to `none`. User-selected report bytes and extracted text are not sent to an API, analytics provider, or external OCR service. The bundled synthetic sample PDFs are public fixtures and are fetched from the static app origin when the user chooses the sample case.
@@ -24,5 +24,5 @@ The OCR worker uses same-origin worker, WebAssembly, and English language files.
 - Same-origin Content Security Policy for scripts, workers, and network requests, with local WebAssembly and inline style support required by the current libraries.
 - Same-origin PDF.js and Tesseract.js worker assets and OCR model data.
 - No report logging, localStorage, analytics calls, or application backend.
-- A clear-session action that removes active rows and page-preview URLs.
+- A clear-session action that removes active rows and page-preview URLs and clears the optional visit note.
 - A visible notice that the project is for education and appointment preparation only.

@@ -17,7 +17,7 @@ After reviewing the rows, the prototype can:
 - Show the exact value, unit, printed interval, status, source quote, page number, and original page preview.
 - Filter confirmed results by associated body system in a manually rotatable Three.js scene, with an always-visible button list for equivalent navigation.
 - Compare dated visits and show later-minus-earlier arithmetic only when test, unit, date, and known lab identity meet the comparison rules.
-- Prepare a printable brief with selected values, report-specific ranges, source lines and pages, and neutral questions for a clinician.
+- Prepare a printable brief with selected values, report-specific ranges, source lines and pages, neutral questions, and an optional personal note.
 - Clear the active report session and revoke local page previews.
 
 The 3D figure is an original, simple geometry illustration. A highlight means that a confirmed test is associated with a body system; it does not show disease or locate a problem. The quoted source line is shown beside the original page. The page preview outlines a row only when its normalized text matches exactly one positioned PDF-text or OCR line. If a unique match cannot be verified, the quote remains visible and no outline is drawn.

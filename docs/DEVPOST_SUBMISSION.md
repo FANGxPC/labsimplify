@@ -10,7 +10,7 @@
 
 People often receive lab reports filled with unfamiliar test names, units, and ranges. LabSimplify helps a reader see what a common test measures, what their report says, and where an extracted value came from.
 
-The browser reads selectable PDF text locally or uses bundled OCR for image-only pages. The reader checks each extracted value, unit, and printed interval before exploring it. Confirmed results can be viewed against the report’s own interval, connected to an illustrative body-system map, compared with a compatible dated report, and included in a printable visit brief with exact source lines, page references, and neutral questions based on report flags or intervals.
+The browser reads selectable PDF text locally or uses bundled OCR for image-only pages. The reader checks each extracted value, unit, and printed interval before exploring it. Confirmed results can be viewed against the report’s own interval, connected to an illustrative body-system map, compared with a compatible dated report, and included in a printable visit brief with exact source lines, page references, neutral questions based on report flags or intervals, and an optional note that stays in page memory.
 
 LabSimplify is free and does not use an account, paid API, hosted AI, or report-upload server. It is for education and appointment preparation. It does not diagnose, recommend treatment, or decide what a result means for an individual.
 

@@ -30,7 +30,7 @@ Every screen should help answer four everyday questions: **What is this test? Wh
 6. The user opens a 3D body-system explorer that highlights systems linked to confirmed markers in a reviewed mapping catalog. Selecting a region filters the results and opens the related marker guide. A keyboard-friendly list offers the same navigation.
 7. Selecting a result shows the exact quoted source line and page number. The local original-page preview outlines the row only when its normalized text matches exactly one positioned PDF-text or OCR line. If that match is absent or ambiguous, the quote and page remain available without an outline.
 8. The user compares compatible dated reports in a “What changed” card, with exact values and units. The app makes no better/worse judgment and suppresses the calculated difference when test identity, unit, date, or report source cannot be matched safely.
-9. The user can print a visit-preparation brief with confirmed values, source-page references, comparison notes, and neutral questions for a clinician.
+9. The user can print a visit-preparation brief with confirmed values, source-page references, comparison notes, neutral questions, and an optional personal note for a clinician visit.
 10. The user can clear the current session at any time. Nothing is saved to an account or sent to an application server.
 
 ## Demonstration centerpiece
@@ -64,7 +64,7 @@ Every screen should help answer four everyday questions: **What is this test? Wh
 - A trend chart for matching tests with matching units and dates; show a caution or refuse comparison when the report source or comparability is uncertain.
 - A “What changed” comparison card with exact dates, values, units, and the numeric difference (later value minus earlier value) only for confirmed, matching tests with the same unit and known matching report source. Otherwise explain why no difference is calculated.
 - Two fictional, visibly watermarked, eleven-row sample reports with different dates and compatible test names and units for demonstrating all eleven guides across five systems, supported unit and flag help, and a cautious trend; all sample intervals are explicitly labeled fictional.
-- A print-friendly visit-preparation brief with selected confirmed values, report-specific status and range, exact source quotes and page references, and neutral question prompts based on flags or intervals.
+- A print-friendly visit-preparation brief with selected confirmed values, report-specific status and range, exact source quotes and page references, neutral question prompts based on flags or intervals, and an optional session-only personal note.
 - English first. A Hindi interface and glossary are a stretch goal that ships only after fluent human review; no automatic translation of safety-related explanations.
 - Synthetic sample documents and test data only.
 
@@ -107,6 +107,7 @@ MedlinePlus notes that lab reference ranges can vary by laboratory and test meth
 - Bundle the PDF.js worker, Tesseract.js worker, and English OCR data with the static app so report contents do not need to be fetched from third-party CDNs.
 - Add a Content Security Policy that restricts scripts, workers, and network connections to the app origin, with only the blob/data sources required for local file previews and OCR workers.
 - Keep reports in memory only for the current browser session; do not write report content to localStorage, IndexedDB, cookies, console logs, analytics, or remote endpoints.
+- Keep the optional visit note in page memory only, clear it with the report session, and include it in print output only when the user chooses to print.
 - Provide a clear-session control that removes the loaded file, extracted text, confirmed values, and charts.
 - Use synthetic examples in screenshots, tests, public issue reports, and the demo video.
 - Store redistributable 3D assets locally and include each asset's source, license, and required attribution in docs/ASSET_CREDITS.md. Exclude non-commercial-only assets.
@@ -128,7 +129,7 @@ The build must have a $0 runtime path: public GitHub repository, static hosting 
 - Selecting a confirmed mapped marker highlights only its reviewed system, filters to its linked results, and shows the printed-range status; an unknown or unconfirmed marker has no body highlight.
 - Selecting an extracted result shows its exact source quote and page number and can open the original page preview. A source-row outline appears for a unique exact text match in selectable PDF text or local OCR; a missing or ambiguous match has no outline.
 - The comparison card calculates the later-minus-earlier numeric difference only when the confirmed marker, unit, two distinct dates, and known matching report source are present; every displayed value retains its date and unit.
-- The printable visit brief includes the selected confirmed values, each report's own range status, filename/page/exact quote, and neutral questions without diagnosis or treatment instructions.
+- The printable visit brief includes the selected confirmed values, each report's own range status, filename/page/exact quote, neutral questions without diagnosis or treatment instructions, and any optional personal note entered in the current session.
 - The 2D system list offers the same selection, result count, statuses, and guide links as the 3D view.
 - The project works without API credentials or network access after the static app and its local assets have loaded.
 - A 2–5 minute demo can show upload, confirmation, 3D system highlighting, explanation, charts, privacy behavior, and the project’s limits.

@@ -151,7 +151,7 @@ function ComparePanel({ reports, selectedResult, selectedResultId, onSelectResul
   );
 }
 
-function VisitBrief({ reports, selected, onToggle }: { reports: ReportVisit[]; selected: Set<string>; onToggle: (id: string) => void }) {
+function VisitBrief({ reports, selected, onToggle, note, onNoteChange }: { reports: ReportVisit[]; selected: Set<string>; onToggle: (id: string) => void; note: string; onNoteChange: (value: string) => void }) {
   const results = reports.flatMap((report) => report.results.map((result) => ({ report, result }))).filter(({ result }) => result.confirmed);
   const chosen = results.filter(({ result }) => selected.has(result.id));
   const questions = buildQuestions(chosen.map(({ result }) => result));
@@ -160,7 +160,7 @@ function VisitBrief({ reports, selected, onToggle }: { reports: ReportVisit[]; s
       <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-rule" /> APPOINTMENT PREPARATION</div><h2 id="visit-title">Bring a clearer set of questions.</h2><p>Choose confirmed results to prepare a private, printable visit brief on this device.</p></div><button className="secondary-button print-button" type="button" onClick={() => window.print()}><Printer size={15} /> Print brief</button></div>
       <div className="visit-layout">
         <div className="visit-checklist"><h3>Include results</h3>{results.map(({ report, result }) => <label className="visit-check-row" key={result.id}><input type="checkbox" checked={selected.has(result.id)} onChange={() => onToggle(result.id)} /><span><strong>{result.originalLabel}</strong><small>{formatDate(report.date)} · {result.valueText} {result.unit}</small></span><StatusPill status={getRangeStatus(result)} /></label>)}{results.length === 0 && <p className="empty-copy">Confirm report rows first to prepare a visit brief.</p>}</div>
-        <article className="visit-preview"><div className="visit-preview-head"><span><ClipboardList size={17} /> VISIT BRIEF</span><span>Private · not saved</span></div><h3>Questions to ask</h3>{questions.length ? <ul>{questions.map((question) => <li key={question}>{question}</li>)}</ul> : <p>Select a result to draft neutral questions from the report’s printed range.</p>}<div className="visit-included"><strong>Selected report details</strong>{chosen.map(({ report, result }) => <div key={result.id}><span>{result.originalLabel} · {formatDate(report.date)}</span><strong>{result.valueText} {result.unit} · {statusText[getRangeStatus(result)]}</strong><small>Printed interval: {result.referenceLow ?? 'not captured'}–{result.referenceHigh ?? 'not captured'} {result.unit}</small><small className="visit-source">{result.sourceText ? `Source: ${report.fileName}, page ${result.pageNumber || 'not captured'} · “${result.sourceText}”` : `Source: ${report.fileName}; no source line was captured.`}</small></div>)}</div><p className="visit-disclaimer">This brief helps organize a conversation; it does not interpret or recommend care.</p></article>
+        <article className="visit-preview"><div className="visit-preview-head"><span><ClipboardList size={17} /> VISIT BRIEF</span><span>Private · not saved</span></div><h3>Questions to ask</h3>{questions.length ? <ul>{questions.map((question) => <li key={question}>{question}</li>)}</ul> : <p>Select a result to draft neutral questions from the report’s printed range.</p>}<div className="visit-note"><label htmlFor="visit-note-input">My note or question <span>(optional)</span></label><textarea id="visit-note-input" value={note} maxLength={500} rows={3} onChange={(event) => onNoteChange(event.currentTarget.value)} placeholder="Add a reminder or question in your own words." /><p className="visit-note-help">Held in this page’s memory and included when printed.</p><div className="visit-note-print" aria-hidden="true">{note.trim() || 'No personal note added.'}</div></div><div className="visit-included"><strong>Selected report details</strong>{chosen.map(({ report, result }) => <div key={result.id}><span>{result.originalLabel} · {formatDate(report.date)}</span><strong>{result.valueText} {result.unit} · {statusText[getRangeStatus(result)]}</strong><small>Printed interval: {result.referenceLow ?? 'not captured'}–{result.referenceHigh ?? 'not captured'} {result.unit}</small><small className="visit-source">{result.sourceText ? `Source: ${report.fileName}, page ${result.pageNumber || 'not captured'} · “${result.sourceText}”` : `Source: ${report.fileName}; no source line was captured.`}</small></div>)}</div><p className="visit-disclaimer">This brief helps organize a conversation; it does not interpret or recommend care.</p></article>
       </div>
     </section>
   );
@@ -175,6 +175,7 @@ export function App() {
   const [selectedSystem, setSelectedSystem] = useState<BodySystemId>('kidney');
   const [selectedResultId, setSelectedResultId] = useState('');
   const [visitSelection, setVisitSelection] = useState<Set<string>>(new Set());
+  const [visitNote, setVisitNote] = useState('');
   const [error, setError] = useState('');
   const [progress, setProgress] = useState<ExtractProgress | null>(null);
   const [busy, setBusy] = useState(false);
@@ -206,6 +207,7 @@ export function App() {
     setTab('overview');
     setSelectedResultId('');
     setVisitSelection(new Set());
+    setVisitNote('');
     setError('');
     setProgress(null);
     setBusy(false);
@@ -390,7 +392,7 @@ export function App() {
             </div>
           </>}
           {tab === 'compare' && selectedResult && <ComparePanel reports={reports} selectedResult={selectedResult} selectedResultId={selectedResult.id} onSelectResult={selectResult} />}
-          {tab === 'visit' && <VisitBrief reports={reports} selected={visitSelection} onToggle={toggleVisitResult} />}
+          {tab === 'visit' && <VisitBrief reports={reports} selected={visitSelection} onToggle={toggleVisitResult} note={visitNote} onNoteChange={setVisitNote} />}
           <div className="workspace-footer"><ShieldCheck size={15} /><span>LabSimplify explains report wording and shows the report’s own ranges. It cannot diagnose a condition or tell you what treatment to use.</span><button type="button" onClick={resetSession}>Clear all report data <X size={14} /></button></div>
         </section>}
       </main>
