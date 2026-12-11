@@ -13,6 +13,6 @@ Use one dated entry per meaningful piece of work completed during the hackathon.
 - Reviewed the full demo again in Chromium at 390px and 1280px widths. The start, row review, overview, comparison, and visit brief views have no horizontal overflow; OCR rows remain marked for review; the original report page preview loaded on first open; and the 3D map rendered. Chromium reported no app console errors; four GPU readback performance warnings appeared while rendering the Three.js map.
 - Updated public docs with actual dependencies, licenses, content sources, privacy flow, limitations, hackathon fit, and honest Devpost/demo status.
 - **Still pending:** end-to-end file-upload checks on varied documents, a public hosted demo, final screenshots, five-person comprehension walkthrough, demo recording, and final eligibility/submission checks.
-- **Checkpoint status:** local feature-branch work only until this checkpoint is committed and pushed. `main` is unchanged.
+- **Checkpoint status:** the full app tree is published on the [public feature branch](https://github.com/FANGxPC/labsimplify/tree/codex/labsimplify-prototype). The last app checkpoint commit is [a150779](https://github.com/FANGxPC/labsimplify/commit/a15077963d054433fa31727219175331894f3c11); the verified remote tree matched the local build, and `main` is unchanged.
 
 Add a dated entry per meaningful milestone with the branch commit and actual verification evidence. Do not backdate work or describe planned features as completed.
