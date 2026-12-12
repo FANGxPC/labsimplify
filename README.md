@@ -13,6 +13,7 @@ Use the fictional case to see a selectable-text PDF and a scanned PDF pass throu
 After reviewing the rows, the prototype can:
 
 - Explain creatinine, eGFR, ALT, glucose, Hemoglobin, Hemoglobin A1C, white blood cell count, platelet count, total cholesterol, HDL, and LDL with short source-linked guides.
+- Follow a selected marker through a body → sample → measurement diagram, then open an interactive 3D molecule/protein view or a locally built concept scene for kidney filtration, blood cells, platelet plug formation, or a cholesterol-carrying particle.
 - Open an inline explanation for supported units such as mg/dL or K/uL and report flags such as H, without changing the report’s original wording or range.
 - Show the exact value, unit, printed interval, status, source quote, page number, and original page preview.
 - Filter confirmed results by associated body system in a manually rotatable Three.js scene, with an always-visible button list for equivalent navigation.
@@ -21,6 +22,8 @@ After reviewing the rows, the prototype can:
 - Clear the active report session and revoke local page previews.
 
 The 3D figure is an original, simple geometry illustration. A highlight means that a confirmed test is associated with a body system; it does not show disease or locate a problem. The quoted source line is shown beside the original page. The page preview outlines a row only when its normalized text matches exactly one positioned PDF-text or OCR line. If a unique match cannot be verified, the quote remains visible and no outline is drawn.
+
+Optional structure views use fixed public records only: PubChem 3D conformers for creatinine, glucose, and cholesterol, and AlphaFold predictions for GPT1/ALT and hemoglobin beta. These are reference structures, not models from the user's sample. Other 3D scenes are simplified illustrations built by the app. Every view is labeled with its scope and limits.
 
 The screenshots show the same source-row outline working with the synthetic scanned and selectable-text PDFs:
 
@@ -64,11 +67,12 @@ The parser is intentionally narrow. It can miss unusual layouts, flags, non-nume
 
 ## Privacy and cost
 
-- The browser reads the selected file locally. The report is held in the active page session and is not sent to a backend, model API, analytics service, or third-party OCR service.
+- The browser reads the selected file locally. Report files, extracted text, values, and ranges stay in the page session and are not sent to a backend, hosted AI model, analytics service, or third-party OCR service.
 - PDF.js, the OCR worker, the OCR model, and the Three.js scene are bundled or loaded from this site. No paid API, account, subscription, or custom domain is required.
 - The OCR worker is configured not to cache training data. The app does not write reports to localStorage or an account. Clearing the session removes report state and revokes the temporary local preview URLs.
 - The fictional sample PDFs are static public files. Fetching those examples does not send a user document; every sample value, interval, and flag is invented.
-- A static host still receives ordinary page-request metadata. External MedlinePlus links open only if the user chooses them; the app does not send report content to those pages.
+- Only after the user opens a molecular structure view, the browser may request a fixed PubChem compound ID or AlphaFold protein accession. Those public identifiers are not derived from the report; no report content is sent. The model views need an internet connection, while concept scenes work locally.
+- Public data services and MedlinePlus receive ordinary network metadata when a user opens a structure or source link. The app does not attach report content to those requests.
 
 See [Privacy notes](docs/PRIVACY.md) for the data-flow details.
 
@@ -79,10 +83,10 @@ Runtime dependencies and versions in this checkpoint:
 - React 19.3.1, TypeScript 5.9.3, and Vite 8.4.2 — React/Vite MIT; TypeScript Apache-2.0.
 - PDF.js (`pdfjs-dist` 6.5.438) — Apache-2.0.
 - Tesseract.js 7.0.0 and `tesseract.js-core` 7.0.0 — Apache-2.0; English LSTM data package 1.0.0 — MIT.
-- Three.js 0.187.0 and Recharts 3.11.3 — MIT; Lucide React 1.89.0 — ISC.
+- Three.js 0.187.0 and Recharts 3.11.3 — MIT; Lucide React 1.89.0 — ISC. Three.js powers the body map and optional 3D structure/concept views.
 - ReportLab 5.1.0 and Pillow 12.3.0 are used only by the optional script that generates the fictional report fixtures. They are not browser runtime dependencies.
 
-Medical guide wording is original paraphrase based on public MedlinePlus references for all eleven supported markers, listed in [Asset credits](docs/ASSET_CREDITS.md). The sample documents and body map are original project work; no external patient data, medical image, model asset, or dataset is used.
+Medical guide wording is original paraphrase based on public MedlinePlus references for all eleven supported markers, listed in [Asset credits](docs/ASSET_CREDITS.md). The sample documents, marker diagrams, body map, and concept scenes are original project work. Optional PubChem and AlphaFold structures are fetched from their cited public sources only after a user opens that view; no patient report data or medical image is used.
 
 **AI-assisted development disclosure:** OpenAI Codex was used to help plan and implement this project. The app does not call a hosted AI model or send report data to an AI service.
 
@@ -93,6 +97,6 @@ More detail is in [Asset credits](docs/ASSET_CREDITS.md) and [Third-party notice
 - **Primary track:** Biology & Healthcare.
 - **Secondary track fit:** Open Innovation.
 - **Category fit:** Social Impact.
-- **STEM demonstrated:** local document rendering and OCR, deterministic pattern parsing, report-specific range comparison, cautious time-series arithmetic, and interactive 3D visualization.
+- **STEM demonstrated:** local document rendering and OCR, deterministic pattern parsing, report-specific range comparison, cautious time-series arithmetic, marker-specific biological process diagrams, and interactive 3D anatomical, molecular, protein, and concept visualizations.
 
 The prototype does not claim AR/VR, generative medical AI, a diagnosis model, or measured health outcomes. See [Hackathon alignment](docs/HACKATHON_ALIGNMENT.md), [the Devpost draft](docs/DEVPOST_SUBMISSION.md), and the dated [build log](docs/BUILD_LOG.md). Source-row evidence screenshots are committed; the hosted demo and 2–5 minute video still need to be prepared before submission.

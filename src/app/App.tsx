@@ -9,6 +9,7 @@ import { getSupportedFileMimeType } from '../features/import/fileTypes';
 import { getRangeStatus, systemForMarker, type BodySystemId, type LabResult, type MarkerGuide, type RangeStatus, type ReportVisit } from '../features/report/model';
 import { markerGuides, systemNames } from '../data/markerGuides.en';
 import { TermHelp } from '../features/guides/TermHelp';
+import { BiologyExplorer } from '../features/biology/BiologyExplorer';
 import { buildQuestions } from '../features/visit-prep/buildQuestions';
 import { Notice } from './Notice';
 
@@ -109,6 +110,7 @@ function GuidePanel({ result, reports }: { result: LabResult; reports: ReportVis
       {guide && <details className="more-context"><summary>More context <ChevronDown size={14} /></summary><p>{guide.moreContext}</p></details>}
       <RangeBar result={result} />
       <TermHelp result={result} guide={guide} />
+      <BiologyExplorer canonicalKey={result.canonicalKey} />
       <div className="guide-divider" />
       <div className="source-title"><span><FileText size={15} /> Where this came from</span><span>Page {result.pageNumber || '—'}</span></div>
       <blockquote className="source-quote">{result.sourceText || 'No source line was captured. Please check this value against the original document.'}</blockquote>

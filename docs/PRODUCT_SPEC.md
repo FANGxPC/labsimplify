@@ -1,6 +1,6 @@
 # LabSimplify Product Brief
 
-> **Prototype status, Dec 11, 2026:** the current branch implements local PDF/image intake, row review and correction, exact-match source-row outlines, eleven source-linked marker explanations across five body systems, unit/flag help, report-specific range views, a simple 3D system map, compatible visit comparison, and a printable source-linked visit brief with neutral prompts. The app and public deployment are still in progress. Current limits include a narrow deterministic parser and no user-comprehension study. See the current implementation details in [README.md](../README.md).
+> **Prototype status, Dec 12, 2026:** the current branch implements local PDF/image intake, row review and correction, exact-match source-row outlines, eleven source-linked marker explanations and process diagrams, a 3D system map, optional molecular/protein structures and locally rendered biology concept scenes, unit/flag help, report-specific range views, compatible visit comparison, and a printable source-linked visit brief with neutral prompts. Public deployment is still in progress. Current limits include a narrow deterministic parser and no user-comprehension study. See the current implementation details in [README.md](../README.md).
 
 ## Goal
 
@@ -28,10 +28,11 @@ Every screen should help answer four everyday questions: **What is this test? Wh
 4. The user reviews and corrects each row. Uncertain values remain unclassified until confirmed.
 5. A simple-language overview explains supported test names and abbreviations, and shows confirmed values only against the reference range printed on the same report.
 6. The user opens a 3D body-system explorer that highlights systems linked to confirmed markers in a reviewed mapping catalog. Selecting a region filters the results and opens the related marker guide. A keyboard-friendly list offers the same navigation.
-7. Selecting a result shows the exact quoted source line and page number. The local original-page preview outlines the row only when its normalized text matches exactly one positioned PDF-text or OCR line. If that match is absent or ambiguous, the quote and page remain available without an outline.
-8. The user compares compatible dated reports in a “What changed” card, with exact values and units. The app makes no better/worse judgment and suppresses the calculated difference when test identity, unit, date, or report source cannot be matched safely.
-9. The user can print a visit-preparation brief with confirmed values, source-page references, comparison notes, neutral questions, and an optional personal note for a clinician visit.
-10. The user can clear the current session at any time. Nothing is saved to an account or sent to an application server.
+7. The selected marker opens a body → sample → measurement diagram and can open a marker-specific 3D view. Public molecule and protein structures are opt-in and use fixed public IDs; locally authored concept scenes explain tests that are not one molecule.
+8. Selecting a result shows the exact quoted source line and page number. The local original-page preview outlines the row only when its normalized text matches exactly one positioned PDF-text or OCR line. If that match is absent or ambiguous, the quote and page remain available without an outline.
+9. The user compares compatible dated reports in a “What changed” card, with exact values and units. The app makes no better/worse judgment and suppresses the calculated difference when test identity, unit, date, or report source cannot be matched safely.
+10. The user can print a visit-preparation brief with confirmed values, source-page references, comparison notes, neutral questions, and an optional personal note for a clinician visit.
+11. The user can clear the current session at any time. Nothing is saved to an account or sent to an application server.
 
 ## Demonstration centerpiece
 
@@ -39,6 +40,7 @@ Every screen should help answer four everyday questions: **What is this test? Wh
 - After the user confirms the extracted rows, show the readable results and body-system explorer together. The eleven-row sample covers kidney, liver, glucose, blood, and circulation guides; creatinine and ALT are outside their respective fictional report intervals, so the kidney and liver regions are easy to find in the 3D view. The invented H flags demonstrate the local flag explanation.
 - Selecting a system filters to its confirmed linked test, shows its count and exact report-range status in text, and opens its plain-language guide. Keep the original value, unit, printed range, and source line visible in the result details.
 - Selecting one of those result cards opens the exact row in its synthetic report PDF; the selected source line is outlined to demonstrate where the extracted value came from.
+- Open the selected marker’s process diagram, then an interactive molecule/protein reference structure or a locally rendered kidney-filter, blood-cell, platelet-plug, or lipoprotein concept scene. The reference structures are never taken from the report.
 - The same two fictional report dates demonstrate a range-position view, a trend chart, and a “What changed” card for matching tests. The card shows the arithmetic and units only; it never says that a result is improving or worsening. If values are not comparable, explain why and omit the calculated difference.
 - Finish by printing a compact visit brief containing selected confirmed results, each report’s exact source quote and page, printed interval/status, and neutral questions.
 - The body view is a navigation aid: a highlight means a confirmed test is associated with that system. It does not mean that an organ is affected or identify the cause of a result.
@@ -53,6 +55,8 @@ Every screen should help answer four everyday questions: **What is this test? Wh
 - A review-and-correct step before a report is summarized.
 - A deterministic parser for common table rows; no diagnosis or causal reasoning.
 - A curated, source-linked glossary for a limited set of common markers.
+- A body-to-measurement diagram for each supported marker and an optional 3D view tailored to that marker's biology.
+- Opt-in PubChem and AlphaFold requests with fixed public identifiers, plus locally rendered concept models for kidney filtration, blood cells, platelet aggregation, and lipoprotein particles.
 - A plain-language term guide for the abbreviations, units, range labels, and report flags in the supported markers and fictional sample reports.
 - A two-level explanation card: one short everyday-language explanation by default, with sourced context available on demand.
 - A “Where this came from” evidence panel that shows the exact source quote and page number and can open a local original-page preview. The preview outlines a uniquely matched positioned PDF-text or OCR line; no outline is drawn when that match is missing or ambiguous.
@@ -74,7 +78,7 @@ Every screen should help answer four everyday questions: **What is this test? Wh
 - Claims that a highlighted organ is diseased, damaged, or the cause of a result. A body highlight only identifies a documented association between a marker and a body system.
 - Medical-image interpretation, X-ray or MRI analysis, prescriptions, insurance forms, and discharge summaries.
 - User accounts, family profiles, a server, a database, cloud storage, or report retention.
-- Sending report text or images to third-party APIs, LLMs, analytics, or advertising services.
+- Sending report text or images to third-party APIs, LLMs, analytics, or advertising services. Opt-in requests for fixed public structure IDs are allowed; those identifiers are authored in the app and are not derived from report content.
 - Universal reference ranges or unit conversion in the first release.
 - Claims that the prototype is clinically validated, production-ready, or regulatory-cleared.
 
@@ -105,12 +109,12 @@ MedlinePlus notes that lab reference ranges can vary by laboratory and test meth
 
 - Process PDF text, page rendering, OCR, parsing, correction, and charts in the browser.
 - Bundle the PDF.js worker, Tesseract.js worker, and English OCR data with the static app so report contents do not need to be fetched from third-party CDNs.
-- Add a Content Security Policy that restricts scripts, workers, and network connections to the app origin, with only the blob/data sources required for local file previews and OCR workers.
+- Add a Content Security Policy that restricts scripts and workers to the app origin and limits network requests to the app origin plus the two optional structure hosts, with blob/data sources required for local previews and OCR workers.
 - Keep reports in memory only for the current browser session; do not write report content to localStorage, IndexedDB, cookies, console logs, analytics, or remote endpoints.
 - Keep the optional visit note in page memory only, clear it with the report session, and include it in print output only when the user chooses to print.
 - Provide a clear-session control that removes the loaded file, extracted text, confirmed values, and charts.
 - Use synthetic examples in screenshots, tests, public issue reports, and the demo video.
-- Store redistributable 3D assets locally and include each asset's source, license, and required attribution in docs/ASSET_CREDITS.md. Exclude non-commercial-only assets.
+- Keep authored concept geometry local. For remote public structure records, preserve source links and required attribution in docs/ASSET_CREDITS.md and docs/THIRD_PARTY_NOTICES.md; use only records with clear public access and attribution terms.
 - The static site host necessarily receives ordinary page-request metadata; the product must not transmit selected report contents.
 
 ## Free-only constraint
@@ -131,7 +135,7 @@ The build must have a $0 runtime path: public GitHub repository, static hosting 
 - The comparison card calculates the later-minus-earlier numeric difference only when the confirmed marker, unit, two distinct dates, and known matching report source are present; every displayed value retains its date and unit.
 - The printable visit brief includes the selected confirmed values, each report's own range status, filename/page/exact quote, neutral questions without diagnosis or treatment instructions, and any optional personal note entered in the current session.
 - The 2D system list offers the same selection, result count, statuses, and guide links as the 3D view.
-- The project works without API credentials or network access after the static app and its local assets have loaded.
+- Core features work without API credentials or network access after the static app and local assets load. Optional public molecule/protein views require internet access; local concept and process diagrams remain available.
 - A 2–5 minute demo can show upload, confirmation, 3D system highlighting, explanation, charts, privacy behavior, and the project’s limits.
 - The demo follows one confirmed result from a 3D system selection to its result card and source line on the original report.
 - A user can print a concise visit brief without losing the original values, units, report-specific ranges, filenames, source quotes, or page references.
