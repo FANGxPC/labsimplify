@@ -17,8 +17,8 @@ export function CompareChart({ data, marker, unit }: { data: ComparePoint[]; mar
             <LineChart data={data} margin={{ top: 10, right: 18, bottom: 2, left: 2 }}>
               <XAxis dataKey="date" tickLine={false} axisLine={false} fontSize={10} />
               <YAxis width={38} tickLine={false} axisLine={false} fontSize={10} domain={['auto', 'auto']} />
-              <Tooltip formatter={(value) => [`${value} ${unit ?? ''}`, marker]} contentStyle={{ borderRadius: 8, borderColor: '#dfe6df', fontSize: 12 }} />
-              <Line dataKey="value" type="monotone" stroke="#397e70" strokeWidth={2.5} dot={{ r: 4, fill: '#f6f7f2', stroke: '#397e70', strokeWidth: 2 }} activeDot={{ r: 5 }} />
+              <Tooltip formatter={(value) => [`${value} ${unit ?? ''}`, marker]} contentStyle={{ borderRadius: 0, borderWidth: 2, borderColor: '#000000', fontSize: 12, color: '#000000' }} />
+              <Line dataKey="value" type="monotone" stroke="#000000" strokeWidth={2.5} dot={{ r: 4, fill: '#FFFFFF', stroke: '#000000', strokeWidth: 2 }} activeDot={{ r: 5, fill: '#FF0000', stroke: '#000000' }} />
             </LineChart>
           </ResponsiveContainer>
         </div>

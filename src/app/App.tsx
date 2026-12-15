@@ -1,15 +1,20 @@
 import { lazy, Suspense, useCallback, useMemo, useRef, useState } from 'react';
 import {
-  Activity, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown,
+  Activity, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Bot, Check, ChevronDown,
   CircleHelp, ClipboardList, FileText, FlaskConical, LockKeyhole, Printer, RotateCcw, ShieldCheck,
   Sparkles, Upload, X,
 } from 'lucide-react';
 import type { ExtractProgress } from '../features/import/extractDocument';
 import { getSupportedFileMimeType } from '../features/import/fileTypes';
 import { getRangeStatus, systemForMarker, type BodySystemId, type LabResult, type MarkerGuide, type RangeStatus, type ReportVisit } from '../features/report/model';
+import { everydayGuides } from '../data/everydayGuides.en';
 import { markerGuides, systemNames } from '../data/markerGuides.en';
 import { TermHelp } from '../features/guides/TermHelp';
 import { BiologyExplorer } from '../features/biology/BiologyExplorer';
+import { ReportAssistant } from '../features/chat/ReportAssistant';
+import { PanelVisualOverview } from '../features/visualizations/PanelVisualOverview';
+import { PlainReportSummary } from '../features/visualizations/PlainReportSummary';
+import { ReportSpotlight } from '../features/visualizations/ReportSpotlight';
 import { buildQuestions } from '../features/visit-prep/buildQuestions';
 import { Notice } from './Notice';
 
@@ -18,7 +23,7 @@ const CompareChart = lazy(() => import('../features/visualizations/CompareChart'
 const SourcePreview = lazy(() => import('../features/import/SourcePreview').then((module) => ({ default: module.SourcePreview })));
 
 type View = 'welcome' | 'review' | 'results';
-type ResultsTab = 'overview' | 'compare' | 'visit';
+type ResultsTab = 'overview' | 'ask' | 'compare' | 'visit';
 
 const statusText: Record<RangeStatus, string> = { below: 'Below report range', within: 'Within report range', above: 'Above report range', 'needs-review': 'Check this result' };
 const statusIcon = { below: ArrowDownRight, within: Check, above: ArrowUpRight, 'needs-review': CircleHelp };
@@ -98,26 +103,54 @@ function SourceDisclosure({ report, pageNumber, sourceBox }: { report: ReportVis
   );
 }
 
-function GuidePanel({ result, reports }: { result: LabResult; reports: ReportVisit[] }) {
+function GuidePanel({ result, reports, onAskTest }: { result: LabResult; reports: ReportVisit[]; onAskTest: (result: LabResult) => void }) {
   const guide: MarkerGuide | undefined = result.canonicalKey ? markerGuides[result.canonicalKey] : undefined;
+  const everyday = result.canonicalKey ? everydayGuides[result.canonicalKey] : undefined;
+  const status = getRangeStatus(result);
+  const statusMeaning = everyday
+    ? status === 'above'
+      ? everyday.aboveMeaning
+      : status === 'below'
+        ? everyday.belowMeaning
+        : status === 'within'
+          ? everyday.withinMeaning
+          : ''
+    : '';
   const sourceReport = reports.find((report) => report.id === result.reportId);
   const sourcePage = sourceReport?.sourcePages.find((page) => page.pageNumber === result.pageNumber);
   return (
     <aside className="guide-panel" aria-labelledby="guide-title">
-      <div className="guide-kicker"><BookOpen size={15} /> UNDERSTAND THIS TEST</div>
+      <div className="guide-kicker">
+        <BookOpen size={15} /> IN PLAIN WORDS{everyday ? ` · ${everyday.nickname.toUpperCase()}` : ''}
+      </div>
       <h3 id="guide-title">{guide?.plainName ?? result.originalLabel}</h3>
-      <p>{guide?.simpleExplanation ?? 'A reviewed plain-language guide is not available for this test name yet. The source line and printed interval are shown so you can review them with your clinician.'}</p>
-      {guide && <details className="more-context"><summary>More context <ChevronDown size={14} /></summary><p>{guide.moreContext}</p></details>}
+      <p>
+        {everyday
+          ? everyday.bodyJob
+          : guide?.simpleExplanation ??
+            'LabSimplify does not have a built-in illustrated card for this test name yet, so your exact number and printed interval stay shown below. Click "Ask Q&A / Gemini" to get a simple verified explanation from MedlinePlus, NIH, and Mayo Clinic.'}
+      </p>
+      {statusMeaning && (
+        <p className={`guide-status-meaning tone-box-${status}`}>
+          <strong>What your number ({result.valueText} {result.unit ?? ''}) means:</strong> {statusMeaning}
+        </p>
+      )}
+      {guide && <details className="more-context"><summary>More helpful background <ChevronDown size={14} /></summary><p>{guide.moreContext}</p></details>}
       <RangeBar result={result} />
       <TermHelp result={result} guide={guide} />
-      <BiologyExplorer canonicalKey={result.canonicalKey} />
+      <div className="guide-ask-row">
+        <button type="button" className="guide-ask-btn" onClick={() => onAskTest(result)}>
+          <Bot size={14} aria-hidden="true" /> Ask Q&amp;A / Gemini to explain {result.originalLabel || 'this test'} simply
+        </button>
+      </div>
+      <BiologyExplorer result={result} />
       <div className="guide-divider" />
       <div className="source-title"><span><FileText size={15} /> Where this came from</span><span>Page {result.pageNumber || '—'}</span></div>
       <blockquote className="source-quote">{result.sourceText || 'No source line was captured. Please check this value against the original document.'}</blockquote>
       <div className="source-origin"><span className="origin-dot" /><SourceKindLabel kind={result.sourceKind} /></div>
       {sourceReport?.sourceUrl && result.pageNumber > 0 && <SourceDisclosure report={sourceReport} pageNumber={result.pageNumber} sourceBox={result.sourceBox} />}
       {sourcePage && <details className="source-page"><summary>View text read from this page</summary><pre>{sourcePage.text}</pre></details>}
-      {guide && <a className="guide-source-link" href={guide.sourceUrl} target="_blank" rel="noreferrer">Read the source: {guide.sourceLabel} <ArrowUpRight size={14} /></a>}
+      {guide && <a className="guide-source-link" href={guide.sourceUrl} target="_blank" rel="noreferrer">Read full guide on {guide.sourceLabel} <ArrowUpRight size={14} /></a>}
     </aside>
   );
 }
@@ -172,6 +205,7 @@ function VisitBrief({ reports, selected, onToggle, note, onNoteChange }: { repor
 }
 
 export function App() {
+  const envGeminiKey = String(import.meta.env.VITE_GEMINI_API_KEY ?? '').trim();
   const fileInput = useRef<HTMLInputElement>(null);
   const objectUrls = useRef<string[]>([]);
   const [view, setView] = useState<View>('welcome');
@@ -181,6 +215,8 @@ export function App() {
   const [selectedResultId, setSelectedResultId] = useState('');
   const [visitSelection, setVisitSelection] = useState<Set<string>>(new Set());
   const [visitNote, setVisitNote] = useState('');
+  const [geminiApiKey, setGeminiApiKey] = useState(() => envGeminiKey);
+  const [pendingAskPrompt, setPendingAskPrompt] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [progress, setProgress] = useState<ExtractProgress | null>(null);
   const [busy, setBusy] = useState(false);
@@ -203,6 +239,14 @@ export function App() {
     map.other = confirmedLatest.length;
     return map;
   }, [confirmedLatest]);
+  const systemStatuses = useMemo(() => {
+    const map: Partial<Record<BodySystemId, RangeStatus[]>> = {};
+    confirmedLatest.forEach((result) => {
+      const system = systemForMarker(result.canonicalKey);
+      if (system !== 'other') map[system] = [...(map[system] ?? []), getRangeStatus(result)];
+    });
+    return map;
+  }, [confirmedLatest]);
 
   function resetSession() {
     objectUrls.current.forEach((url) => URL.revokeObjectURL(url));
@@ -213,10 +257,70 @@ export function App() {
     setSelectedResultId('');
     setVisitSelection(new Set());
     setVisitNote('');
+    setGeminiApiKey(envGeminiKey);
+    setPendingAskPrompt(null);
     setError('');
     setProgress(null);
     setBusy(false);
     if (fileInput.current) fileInput.current.value = '';
+  }
+
+  function focusInitialResults(extracted: ReportVisit[]) {
+    const latestReport = [...extracted].sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+    const latestConfirmed = (latestReport?.results ?? []).filter((result) => result.confirmed);
+    const firstFlagged = latestConfirmed.find((result) => {
+      const status = getRangeStatus(result);
+      return status === 'above' || status === 'below' || status === 'needs-review';
+    });
+    const initialFocusResult =
+      firstFlagged ??
+      latestConfirmed.find((result) => systemForMarker(result.canonicalKey) !== 'other') ??
+      latestConfirmed[0];
+    if (initialFocusResult) {
+      setSelectedResultId(initialFocusResult.id);
+      setSelectedSystem(systemForMarker(initialFocusResult.canonicalKey));
+    } else {
+      setSelectedSystem('kidney');
+    }
+  }
+
+  async function loadDetailedDemo() {
+    setError('');
+    setBusy(true);
+    setProgress({ message: 'Opening detailed multi-panel demo report', percent: 15 });
+    try {
+      const { extractDocument } = await import('../features/import/extractDocument');
+      const fileNames = ['lab-report-detailed-visit-1.pdf', 'lab-report-detailed-visit-2.pdf'];
+      const extracted: ReportVisit[] = [];
+      const files: File[] = [];
+      for (const [index, fileName] of fileNames.entries()) {
+        setProgress({ message: `Preparing detailed visit ${index + 1} of 2`, percent: 25 + index * 35 });
+        const response = await fetch(`${import.meta.env.BASE_URL}demo/${fileName}`);
+        if (!response.ok) throw new Error('The detailed demo report file is missing.');
+        const file = new File([await response.arrayBuffer()], fileName, { type: 'application/pdf' });
+        files.push(file);
+        const report = await extractDocument(file, (status) => setProgress({ message: `Detailed visit ${index + 1}: ${status.message}`, percent: Math.round(25 + index * 35 + status.percent * 0.35) }));
+        report.fictional = true;
+        report.results = report.results.map((row) => ({ ...row, confirmed: true }));
+        extracted.push(report);
+      }
+      extracted.forEach((report, index) => {
+        report.sourceUrl = URL.createObjectURL(files[index]);
+        report.sourceMimeType = files[index].type;
+        objectUrls.current.push(report.sourceUrl);
+      });
+      setReports(extracted);
+      setVisitSelection(new Set(extracted.flatMap((r) => r.results).map((r) => r.id)));
+      focusInitialResults(extracted);
+      setTab('overview');
+      setView('results');
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'The detailed demo report could not be opened locally.');
+      setView('welcome');
+    } finally {
+      setBusy(false);
+      setProgress(null);
+    }
   }
 
   async function loadSample() {
@@ -331,8 +435,7 @@ export function App() {
     setView('results');
     setTab('overview');
     setVisitSelection(new Set(allResults.filter((result) => result.confirmed).map((result) => result.id)));
-    const firstMapped = allResults.find((result) => result.confirmed && systemForMarker(result.canonicalKey) !== 'other');
-    setSelectedSystem(firstMapped ? systemForMarker(firstMapped.canonicalKey) : 'kidney');
+    focusInitialResults(reports);
   }
 
   function confirmSampleRows() {
@@ -348,6 +451,19 @@ export function App() {
     setSelectedSystem(systemForMarker(result.canonicalKey));
   }
 
+  function openAskWithPrompt(prompt?: string) {
+    if (prompt) setPendingAskPrompt(prompt);
+    setTab('ask');
+  }
+
+  function askAboutResult(result: LabResult) {
+    selectResult(result);
+    const val = `${result.valueText} ${result.unit ?? ''}`.trim();
+    openAskWithPrompt(
+      `Explain my ${result.originalLabel} (${val}) result in simple everyday words — what it checks, common everyday reasons it shifts, helpful daily habits, and when to ask my doctor.`,
+    );
+  }
+
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main">Skip to report</a>
@@ -359,13 +475,18 @@ export function App() {
       <main id="main" className={`main-content ${view === 'results' ? 'results-main' : ''}`}>
         {view === 'welcome' && <section className="welcome-grid" aria-labelledby="welcome-title">
           <div className="welcome-copy">
-            <div className="eyebrow"><span className="eyebrow-rule" /> MEDICAL REPORTS, MADE EASIER TO READ</div>
-            <h1 id="welcome-title">Understand the page.<br />Know what to ask.</h1>
-            <p className="welcome-lede">A report can be hard to decode. LabSimplify explains common test names, keeps every value tied to its source, and helps you explore what the report itself says.</p>
-            <div className="welcome-actions"><button className="primary-button" type="button" onClick={loadSample} disabled={busy}><Sparkles size={17} /> Explore the fictional case <ArrowRight size={17} /></button><button className="secondary-button" type="button" onClick={openPicker} disabled={busy}><Upload size={16} /> Choose a report</button><input ref={fileInput} className="visually-hidden" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" aria-label="Choose a PDF or image report" onChange={(event) => handleFile(event.currentTarget.files?.[0])} /></div>
+            <div className="eyebrow"><span className="eyebrow-rule" /> MEDICAL REPORTS, MADE SIMPLE</div>
+            <h1 id="welcome-title" className="display">Understand<br />your <span className="outline">labs</span>.</h1>
+            <p className="welcome-lede lead">LabSimplify explains complex lab numbers in plain English, links every result to 3D organs, and helps you know what to ask your doctor.</p>
+            <div className="welcome-actions">
+              <button className="primary-button" type="button" onClick={loadDetailedDemo} disabled={busy}><Sparkles size={17} /> Launch detailed demo report <ArrowRight size={17} /></button>
+              <button className="secondary-button" type="button" onClick={openPicker} disabled={busy}><Upload size={16} /> Choose a report</button>
+              <button className="text-button ocr-demo-link" type="button" onClick={loadSample} disabled={busy}>Or test local PDF + scanned OCR extraction</button>
+              <input ref={fileInput} className="visually-hidden" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" aria-label="Choose a PDF or image report" onChange={(event) => handleFile(event.currentTarget.files?.[0])} />
+            </div>
             {error && <p className="error-banner" role="alert">{error}</p>}
             {busy && progress && <div className="upload-progress" role="status"><span>{progress.message}</span><div><i style={{ width: `${progress.percent}%` }} /></div></div>}
-            <div className="trust-row"><div className="trust-icon"><LockKeyhole size={15} /></div><div><strong>Your report stays on this device.</strong><span>Local document reading · no account · no paid AI</span></div></div>
+            <div className="trust-row"><div className="trust-icon"><LockKeyhole size={15} /></div><div><strong>Your report stays on this device.</strong><span>Local document reading · no account · optional free Gemini Q&amp;A</span></div></div>
           </div>
           <div className="welcome-art" role="img" aria-label="Fictional report values connected to simple body system markers">
             <div className="art-orbit art-orbit-one" /><div className="art-orbit art-orbit-two" />
@@ -373,7 +494,7 @@ export function App() {
             <div className="art-body-card"><div className="art-body-head"><span>BODY SYSTEM LINKS</span><span>01 / 03</span></div><div className="art-body-figure" aria-hidden="true"><div className="mini-head" /><div className="mini-neck" /><div className="mini-torso" /><div className="mini-organ mini-liver" /><div className="mini-organ mini-kidney mini-kidney-left" /><div className="mini-organ mini-kidney mini-kidney-right" /><div className="mini-arm mini-arm-left" /><div className="mini-arm mini-arm-right" /></div><div className="art-body-label"><span className="body-label-dot" /> Test association, never diagnosis <ArrowUpRight size={13} /></div></div>
             <div className="art-link"><span /><span /><span /></div><div className="art-caption"><span className="caption-mark"><Check size={12} /></span>Read it · trace it · ask better questions</div>
           </div>
-          <div className="welcome-bottom"><div className="bottom-step"><span className="step-no">01</span><span><strong>Check</strong><small>Confirm what the report says.</small></span></div><div className="bottom-step"><span className="step-no">02</span><span><strong>Explore</strong><small>See the linked system and range.</small></span></div><div className="bottom-step"><span className="step-no">03</span><span><strong>Prepare</strong><small>Take questions to your clinician.</small></span></div></div>
+          <div className="welcome-bottom"><div className="bottom-step"><span className="step-no index" aria-hidden="true">01</span><span><strong>Check</strong><small>Confirm what the report says.</small></span></div><div className="bottom-step"><span className="step-no index" aria-hidden="true">02</span><span><strong>Explore</strong><small>See the linked system and range.</small></span></div><div className="bottom-step"><span className="step-no index" aria-hidden="true">03</span><span><strong>Prepare</strong><small>Take questions to your clinician.</small></span></div></div>
           <div className="welcome-safety"><ShieldCheck size={15} /> Education and appointment preparation. Not a diagnosis or treatment recommendation.</div>
         </section>}
 
@@ -391,17 +512,41 @@ export function App() {
         </section>}
 
         {view === 'results' && latest && <section className="results-workspace" aria-labelledby="workspace-title">
-          <div className="workspace-heading"><div><div className="eyebrow"><span className="eyebrow-rule" /> YOUR REPORT · {reports.length} {reports.length === 1 ? 'VISIT' : 'VISITS'}</div><h1 id="workspace-title">{reports.length === 2 && reports.every((report) => report.fictional) ? 'A clearer picture, together.' : 'Your results, with context.'}</h1><p>{latest.labName && latest.labName !== 'Lab name not recognized' ? latest.labName : 'Lab name not provided'} <span>·</span> {formatDate(latest.date)}</p></div><div className="workspace-actions"><span className="workspace-private"><LockKeyhole size={14} /> This session is not saved</span><button className="secondary-button" type="button" onClick={openPicker}><Upload size={15} /> Add another report</button><input ref={fileInput} className="visually-hidden" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" aria-label="Add another PDF or image report" onChange={(event) => handleFile(event.currentTarget.files?.[0])} /></div></div>
+          <div className="workspace-heading"><div><div className="eyebrow"><span className="eyebrow-rule" /> YOUR REPORT · {reports.length} {reports.length === 1 ? 'VISIT' : 'VISITS'}</div><h1 id="workspace-title">{reports.length === 2 && reports.every((report) => report.fictional) ? 'A clearer picture, together.' : 'Your results, with context.'}</h1><p>{latest.labName && latest.labName !== 'Lab name not recognized' ? latest.labName : 'Lab name not provided'} <span>·</span> {formatDate(latest.date)}</p></div><div className="workspace-actions"><span className="workspace-private"><LockKeyhole size={14} /> This session is not saved</span><button className="secondary-button" type="button" onClick={() => setView('review')}>Review parsed rows</button><button className="secondary-button" type="button" onClick={openPicker}><Upload size={15} /> Add another report</button><input ref={fileInput} className="visually-hidden" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" aria-label="Add another PDF or image report" onChange={(event) => handleFile(event.currentTarget.files?.[0])} /></div></div>
           {busy && progress && <div className="upload-progress" role="status"><span>{progress.message}</span><div><i style={{ width: `${progress.percent}%` }} /></div></div>}
           {reports.some((report) => report.fictional) && <div className="sample-note"><Sparkles size={15} /><span>Fictional demonstration reports. Every value, interval, and flag is invented; these are not medical guidance.</span></div>}
-          <nav className="workspace-tabs" aria-label="Report views"><button type="button" className={tab === 'overview' ? 'active' : ''} onClick={() => setTab('overview')}>Overview <span>{confirmedLatest.length}</span></button><button type="button" className={tab === 'compare' ? 'active' : ''} onClick={() => setTab('compare')}>Compare visits <span>{reports.length}</span></button><button type="button" className={tab === 'visit' ? 'active' : ''} onClick={() => setTab('visit')}>Visit brief <span><Printer size={13} /></span></button></nav>
+          <nav className="workspace-tabs" aria-label="Report views">
+            <button type="button" className={tab === 'overview' ? 'active' : ''} onClick={() => setTab('overview')}>Overview <span>{confirmedLatest.length}</span></button>
+            <button type="button" className={tab === 'ask' ? 'active' : ''} onClick={() => setTab('ask')}><Bot size={13} aria-hidden="true" /> Ask Q&amp;A</button>
+            <button type="button" className={tab === 'compare' ? 'active' : ''} onClick={() => setTab('compare')}>Compare visits <span>{reports.length}</span></button>
+            <button type="button" className={tab === 'visit' ? 'active' : ''} onClick={() => setTab('visit')}>Visit brief <span><Printer size={13} /></span></button>
+          </nav>
           {tab === 'overview' && <>
             <div className="summary-strip"><div className="summary-intro"><strong>Latest report</strong><span>Statuses use this report’s printed intervals.</span></div>{(['above', 'within', 'below', 'needs-review'] as RangeStatus[]).map((status) => <div className={`summary-item sum-${status}`} key={status}><strong>{confirmedLatest.filter((result) => getRangeStatus(result) === status).length}</strong><span>{status === 'needs-review' ? 'Needs review' : statusText[status].replace(' report range', '')}</span></div>)}</div>
+            <PlainReportSummary
+              results={confirmedLatest}
+              apiKey={geminiApiKey}
+              onApiKeyChange={setGeminiApiKey}
+              onSelectResult={selectResult}
+              onOpenAsk={openAskWithPrompt}
+            />
+            <ReportSpotlight results={confirmedLatest} selectedResultId={selectedResult?.id ?? ''} onSelectResult={selectResult} />
             <div className="overview-grid">
-              <section className="map-card" aria-labelledby="map-title"><div className="card-section-head"><div><div className="eyebrow"><span className="eyebrow-rule" /> EXPLORE ASSOCIATED SYSTEMS</div><h2 id="map-title">Where these tests connect.</h2></div><span className="map-badge"><span className="live-dot" /> Interactive 3D</span></div><Suspense fallback={<div className="body-map-loading">Loading the system map…</div>}><BodyMap selectedSystem={selectedSystem} onSelect={chooseSystem} counts={counts} /></Suspense><div className="system-explainer"><div className="system-explainer-icon"><Activity size={17} /></div><div><strong>{systemNames[selectedSystem] ?? 'Body system'}</strong><span>{selectedSystemRows.length ? `${selectedSystemRows.length} confirmed test${selectedSystemRows.length === 1 ? '' : 's'} in the latest report ${selectedSystemRows.length === 1 ? 'is' : 'are'} associated with this system.` : 'No confirmed supported tests in the latest report are linked to this system.'}</span></div></div></section>
-              <section className="results-list-card" aria-labelledby="results-title"><div className="card-section-head results-head"><div><div className="eyebrow"><span className="eyebrow-rule" /> CONFIRMED RESULTS</div><h2 id="results-title">{selectedSystem === 'other' ? 'All test rows' : `${systemNames[selectedSystem]} tests`}</h2></div><span className="subtle-count">{selectedSystemRows.length} shown · {confirmedLatest.length} total</span></div><div className="result-list">{selectedSystemRows.map((result) => <ResultCard key={result.id} result={result} selected={selectedResult?.id === result.id} onClick={() => selectResult(result)} />)}{!selectedSystemRows.length && <div className="empty-copy">No confirmed results are linked to this system in the latest report. Choose another system or All tests.</div>}</div>{selectedGuideResult && <GuidePanel result={selectedGuideResult} reports={reports} />}</section>
+              <section className="map-card" aria-labelledby="map-title"><div className="card-section-head"><div><div className="eyebrow"><span className="eyebrow-rule" /> EXPLORE ASSOCIATED SYSTEMS</div><h2 id="map-title">Where these tests connect.</h2></div><span className="map-badge"><span className="live-dot" /> Interactive 3D Atlas</span></div><Suspense fallback={<div className="body-map-loading">Loading the system map…</div>}><BodyMap selectedSystem={selectedSystem} onSelect={chooseSystem} counts={counts} systemStatuses={systemStatuses} results={confirmedLatest} /></Suspense><div className="system-explainer"><div className="system-explainer-icon"><Activity size={17} /></div><div><strong>{selectedSystem === 'other' ? 'All report-mapped systems' : (systemNames[selectedSystem] ?? 'Body system')}</strong><span>{selectedSystemRows.length ? `${selectedSystemRows.length} confirmed test${selectedSystemRows.length === 1 ? '' : 's'} in the latest report ${selectedSystemRows.length === 1 ? 'is' : 'are'} associated with ${selectedSystem === 'other' ? 'the highlighted organs above' : 'this system'}.` : 'No confirmed supported tests in the latest report are linked to this system.'}</span></div></div></section>
+              <section className="results-list-card" aria-labelledby="results-title"><div className="card-section-head results-head"><div><div className="eyebrow"><span className="eyebrow-rule" /> CONFIRMED RESULTS</div><h2 id="results-title">{selectedSystem === 'other' ? 'All test rows' : `${systemNames[selectedSystem]} tests`}</h2></div><span className="subtle-count">{selectedSystemRows.length} shown · {confirmedLatest.length} total</span></div><div className="result-list">{selectedSystemRows.map((result) => <ResultCard key={result.id} result={result} selected={selectedResult?.id === result.id} onClick={() => selectResult(result)} />)}{!selectedSystemRows.length && <div className="empty-copy">No confirmed results are linked to this system in the latest report. Choose another system or All tests.</div>}</div>{selectedGuideResult && <GuidePanel result={selectedGuideResult} reports={reports} onAskTest={askAboutResult} />}</section>
             </div>
+            <PanelVisualOverview results={confirmedLatest} selectedResultId={selectedResult?.id ?? ''} onSelectResult={selectResult} />
           </>}
+          {tab === 'ask' && (
+            <ReportAssistant
+              results={confirmedLatest}
+              activeResult={selectedResult}
+              apiKey={geminiApiKey}
+              onApiKeyChange={setGeminiApiKey}
+              pendingPrompt={pendingAskPrompt}
+              onPendingPromptHandled={() => setPendingAskPrompt(null)}
+            />
+          )}
           {tab === 'compare' && selectedResult && <ComparePanel reports={reports} selectedResult={selectedResult} selectedResultId={selectedResult.id} onSelectResult={selectResult} />}
           {tab === 'visit' && <VisitBrief reports={reports} selected={visitSelection} onToggle={toggleVisitResult} note={visitNote} onNoteChange={setVisitNote} />}
           <div className="workspace-footer"><ShieldCheck size={15} /><span>LabSimplify explains report wording and shows the report’s own ranges. It cannot diagnose a condition or tell you what treatment to use.</span><button type="button" onClick={resetSession}>Clear all report data <X size={14} /></button></div>

@@ -1,0 +1,294 @@
+# Attribution
+
+`@nirmitee/human-body` contains data from the sources below. Their licences allow commercial use but require
+attribution, and that duty passes to anything you build with this package. Show the exported `attribution`
+string somewhere in your app where users can find it (an About screen, a footer or a credits page):
+
+```ts
+import { attribution } from '@nirmitee/human-body';
+// "Anatomy models adapted from BodyParts3D (© The Database Center for Life Science, CC BY 4.0) and, for the lungs,
+//  the HuBMAP Human Reference Atlas, 3D Reference Organ for Lung, Male v1.4 (Kristen Browne and Heidi Schlehlein,
+//  CC BY 4.0); the female skeleton from the HuBMAP Human Reference Atlas, 3D Reference Organ Set for United, Female
+//  v1.10 (Kristen Browne and Heidi Schlehlein, CC BY 4.0), the Visible Human Female CT (Courtesy of the U.S. National
+//  Library of Medicine; the Library does not endorse this package) and, as a build tool only, TotalSegmentator
+//  (Apache-2.0); definitions from Uberon (CC BY 3.0) and NCI Thesaurus OBO Edition (CC BY 4.0). Changes and licences:
+//  https://cdn.jsdelivr.net/npm/@nirmitee/human-body@<version>/ATTRIBUTION.md"
+```
+
+The package's own code is MIT-licensed. The data keeps the licences listed here.
+
+## BodyParts3D: the 3D model
+
+- **What:** the meshes in `assets/male/skeleton.glb`, `assets/male/skin.glb`, `assets/male/muscles.glb`, `assets/male/organs.glb`,
+  `assets/male/arteries.glb` and `assets/male/veins.glb`
+  (all but the five lung lobes, which are HuBMAP's: see below), and the part names and part-to-mesh mapping in the
+  catalog (`src/data/skeleton.ts`, `src/data/skin.ts`, `src/data/muscles.ts`, `src/data/organs.ts`,
+  `src/data/arteries.ts` and `src/data/veins.ts`, built to `lib/module/data/`). Also the 167 male template bones
+  fitted to the female CT in `assets/female/skeleton.glb` (the skull bones, teeth, hyoid, forearms and hands, feet and
+  costal cartilages 6 and 7: see [the female skeleton](#the-female-skeleton-hubmap-the-visible-human-female-ct-and-bodyparts3d-templates)).
+- **Source:** BodyParts3D 4.0, the is-a tree OBJ files (`isa_BP3D_4.0_obj_99.zip`).
+- **Credit, in the form the licensor asks for:** "BodyParts3D, © The Database Center for Life Science licensed
+  under CC Attribution 4.0 International".
+- **Licence:** Creative Commons Attribution 4.0 International (CC BY 4.0).
+  - Licence terms for this database: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+  - Dataset: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
+  - Licence text: https://creativecommons.org/licenses/by/4.0/
+- **Publication:** Mitsuhashi N, et al. BodyParts3D: 3D structure database for anatomical concepts. *Nucleic
+  Acids Research* 37 (Database issue), D782–D785 (2009). doi:10.1093/nar/gkn613
+  (https://doi.org/10.1093/nar/gkn613).
+
+**Changes made to the data.** CC BY 4.0 asks that adaptations be indicated. The model is an adaptation of
+BodyParts3D, changed as follows:
+
+1. **Units and axes.** Millimetres with Z up became metres with Y up: (x, y, z) mm → (x, z, −y) / 1000 m.
+2. **Placement.** The body is centred on x = 0 and z = 0 with the soles of the feet on the floor (y = 0). The
+   placement is taken from the skeleton together with the whole-body skin mesh (FJ2810), whose soles are lowest.
+3. **Simplification.** Each part was simplified with meshoptimizer, at most 0.2% error relative to the part's
+   size for the skeleton, 0.1% for the skin, 0.3% for the muscles and 0.2% for the organs, the arteries and the veins. The skin's parts kept their borders, so
+   they still meet edge to edge. Before that, each muscle mesh was welded: BodyParts3D gives a vertex one copy
+   per normal along creases, and copies whose normals lie within 60° of each other were merged into one vertex
+   with their mean normal, so the muscles are shaded smooth across gentle creases; sharper folds stay sharp.
+4. **Quantisation.** Positions are stored as 16-bit integers and normals as 8-bit integers
+   (`KHR_mesh_quantization`).
+5. **Merged meshes.** Where BodyParts3D has several meshes for one part, they were merged into one part. All the
+   parts of a layer (the skeleton, the skin, the muscles, the organs, the arteries, the veins) were then merged into one mesh per layer, stored in
+   chunks of at most 65,535 vertices, each vertex tagged with its part's index.
+6. **Curated grouping.** Meshes were selected and arranged into a curated skeleton hierarchy (skull, vertebral
+   column, limbs, hands, feet and so on), keyed by FMA IDs, with a side, region and kind for every part.
+7. **One duplicate removed.** Mesh FJ2772 (hyoid bone), a byte-identical duplicate of FJ3201, was dropped.
+8. **Skin cut into regions.** BodyParts3D's skin is one mesh (FJ2810). This package's build pipeline cut it into
+   19 regional parts, each an FMA "Skin of …" concept (head, neck, anterior chest, abdomen, back, pelvis,
+   buttock, and each side's arm, forearm, hand, thigh, leg and foot), at planes placed at the joints of the
+   skeleton. The skin of the male external genitalia was cut out as a part of its own. The pieces were grouped
+   under FMA's skin concepts (skin of trunk, skin of each limb); hair of head (FJ2813) and pubic hair (FJ2815)
+   are parts of their own, under Hair.
+9. **Genital area replaced by a smoothed surface in the default model.** The build pipeline also filled the
+   hole left by the genital skin with a new, smoothed surface (a neutral, mannequin-like groin), shipped in
+   `skin.glb` as a stand-in for Skin of pelvis. The viewer draws it unless the app sets `showGenitals`. The
+   real genital skin and the pubic hair still ship, unchanged apart from the steps above, as parts marked
+   `sensitive`, drawn only when `showGenitals` is true.
+10. **Muscles selected and grouped.** The muscle layer's meshes were chosen by their FMA classes (muscles, their
+    heads and parts, tendons and aponeuroses, muscle sets and segments) and grouped under FMA's classes of
+    muscles. Six ligament meshes and six mirrored copies that duplicate other meshes were left out. Four meshes
+    whose side BodyParts3D labels the wrong way round (the flexor pollicis brevis and the middle pharyngeal
+    constrictor) were given to the part on the side where they lie. Eleven right-side meshes that BodyParts3D
+    gives no concept of their own were joined to their left mirror's concept, which FMA names for both sides.
+11. **Specks removed from the muscles.** Seventy tiny disconnected pieces (2 to 34 triangles, under 1.3 mm
+    across) lying 9 mm to 11 cm from the rest of their muscle were removed from nine muscle meshes.
+12. **Two labels corrected and one description dropped.**
+    - Part FMA258850 was renamed from "Right intermediate tendon" to "Intermediate tendon of right digastric":
+      the source label names no muscle.
+    - Group FMA323234 was renamed from "Extensor carpi radiali muscle" to "Extensor carpi radialis muscle":
+      the FMA label has a typo.
+    - Part FMA258850 ships with no description. It would otherwise take NCIt's definition of tendon, through
+      Uberon's *tendon*: "A band of fibrous connective tissue that joins bone to muscle." This tendon joins the
+      digastric's two bellies, not bone to muscle.
+13. **Organs selected and grouped.** The organ layer's meshes were chosen by their FMA classes and names and grouped
+    by body system (heart, brain, respiratory system with each lung's segmental bronchial trees, alimentary system
+    with the liver, small intestine and large intestine, urinary, genital, visual and endocrine systems, thymus),
+    keyed by FMA IDs; the spleen and the external ear are parts directly under the root. Ninety-four meshes were
+    left out: 17 anatomical spaces and cavities, 36 nerves and ganglia, 40 ligaments, membranes and fasciae, and the
+    eyebrow. One part per FMA concept holds its meshes; the heart's parts all have side `midline`, since "right
+    ventricle" names a chamber, not a side of the body.
+    - Rulings: the urethra, both epididymides and both deferent ducts are marked `sensitive` (the urethra's mesh runs
+      into the penis; the epididymides and the deferent ducts lie in or descend into the scrotum with the testes); the external ear ships as an organ because the skin
+      mesh has no auricle; the eyebrow is left out because the skin layer ships hair of head and pubic hair only.
+    - The duodenum is grouped under the small intestine.
+    - Mesh FJ1825 (labelled Stria terminalis, with no side) lies on the right of the midline and is the Right stria
+      terminalis (FMA72939); FJ1735 and FJ1736 (brachia of the superior colliculi) were labelled with the wrong side
+      and were moved to the other side's part.
+    - Uberon text that reached an organ part through is-a hops and named a broader structure was dropped: "organ
+      part", "organ subunit", "respiratory tube" and "anatomical structure".
+14. **Arteries and veins selected and grouped.** The arteries layer holds 424 parts in 164 groups, the veins layer 217
+    parts in 76 groups, each under a root FMA concept ("Arterial tree organ" and "Venous tree organ"); the arteries
+    split into the systemic and pulmonary arterial trees, the veins into the systemic and pulmonary venous trees and
+    the portal vein. The meshes were chosen by their FMA classes (arteries and veins and their branches, tributaries,
+    trunks and sets), with a few more by their labels, and grouped under the FMA classes of the vessel's branch, at
+    most four levels deep below a tree's root. Every vessel mesh is kept except three byte-identical duplicates (FJ2013, FJ2386 and FJ2394),
+    which are three arteries' copies of other meshes. A vessel's side is the
+    side its FMA name gives; for vessels named after an organ's side (coronary, hepatic, portal and gastric vessels)
+    that is the organ's side, not a side of the body.
+    - Rulings: the ten vessels whose label names the penis or a testis (the dorsal arteries and the deep and
+      superficial dorsal veins of the penis, and the testicular arteries and veins) are marked `sensitive`.
+    - **Label fixes.** Meshes FJ2041 and FJ2044, which BodyParts3D labels Right anterior segmental artery (a lung
+      artery, FMA8620), lie at the right kidney, beside its other segmental branches, and are filed under the Anterior
+      superior and Anterior inferior segmental branch of right renal artery (FMA86342 and FMA86344). Meshes FJ3589
+      and FJ3493 (labelled Right and Left ascending lumbar vein) were labelled with the wrong side and were moved to
+      the other side's part, and so was FJ2190 (labelled Right fibular vein), which lies in the left thigh and
+      mirrors a perforating vein, so it is filed under the Set of perforating veins.
+    - Four meshes that BodyParts3D gives no concept (FJ1656, FJ1664, FJ1665 and FJ1719), each the mirror image of a
+      claimed mesh, joined the part of that mirror's concept.
+
+The Database Center for Life Science does not endorse this package or any use of it.
+
+## The female skeleton: HuBMAP, the Visible Human Female CT and BodyParts3D templates
+
+- **What:** the meshes in `assets/female/skeleton.glb` (270 parts), and the `models.female` entries of the skeleton
+  catalog (`src/data/skeleton.ts`).
+- **How it is assembled.** From the Visible Human Female's own bones (the spine, pelvis, ribcage, shoulders, upper arms
+  and leg bones), from two sources, HuBMAP's reference organs made from her data and her CT, plus BodyParts3D's male
+  template bones fitted to her CT (the skull and teeth, the forearms and hands, the feet, and two pairs of costal
+  cartilages), all re-posed to the male standing pose.
+
+### HuBMAP Human Reference Atlas: 3D Reference Organ Set for United, Female v1.10
+
+- **What:** 63 parts: the spine from C1 to L6 with its discs, the sacrum, the coccyx, the hip bones, the sternum, the
+  manubrium, the femurs, the tibias, the fibulas and the patellas. Their `models.female` names this dataset
+  (`'HuBMAP VH_F v1.10'`), with method `'registered-mesh'`.
+- **Source:** the Human Reference Atlas (HRA) 3D Reference Organ Set for United, Female, v1.10, published by HuBMAP:
+  the file `3d-vh-f-united.glb`,
+  https://cdn.humanatlas.io/digital-objects/ref-organ/united-female/v1.10/assets/3d-vh-f-united.glb (the build tools
+  check it against its pinned sha256,
+  `95f0c3d2f918582608692ca1139e8bdb18c147a16470e9ee9af8b276bd77c422`), and its node-to-ontology crosswalk,
+  https://cdn.humanatlas.io/digital-objects/ref-organ/united-female/v1.10/assets/crosswalk.csv (sha256
+  `2a367d3ad8c1cf1b083c884aed7d99fb3b504d482e1e49570ecdb4f03c84d55f`). The HRA describes it as created using data
+  from the Visible Human Dataset, provided by the National Library of Medicine.
+- **Creators:** Kristen Browne and Heidi Schlehlein.
+- **Citation, as the HRA gives it:** Browne, Kristen, and Heidi Schlehlein. 2026. *3D Reference Organ Set for Female, v1.10*. https://doi.org/10.48539/HBM637.DWBM.744. Accessed on June 15, 2026.
+- **Licence:** Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+- **Dataset page:** https://lod.humanatlas.io/ref-organ/united-female/v1.10
+
+HuBMAP and the HRA's creators do not endorse this package or any use of it.
+
+### The Visible Human Female CT
+
+- **What:** 40 parts segmented from the CT: the ribs, costal cartilages 1 to 5, the clavicles, the scapulae and the
+  humeri. It is also the body the BodyParts3D templates were fitted to. Their `models.female` names this dataset
+  (`'VHF CT'`), with method `'ct-segmentation'`, except the right humerus (below).
+- **Source:** the U.S. National Library of Medicine's Visible Human Project, the Female's normal CT,
+  https://data.lhncbc.nlm.nih.gov/public/Visible-Human/Female-Images/radiological/
+- **Credit:** Courtesy of the U.S. National Library of Medicine.
+- **Terms:** the NLM Terms and Conditions for the Visible Human Project data,
+  https://www.nlm.nih.gov/databases/download/terms_and_conditions.html. The Library does not endorse this package or
+  any use of it.
+
+### BodyParts3D 4.0: the template bones
+
+- **What:** 167 parts whose geometry is BodyParts3D's male bones, fitted to her CT: the 22 skull bones, the 28 teeth,
+  the hyoid, the forearms and hands (58), the feet (54) and costal cartilages 6 and 7 of each side (4). Their
+  `models.female` names this dataset (`'BodyParts3D 4.0'`), with method `'template-fit'` and licence `'CC BY 4.0'`.
+  Credited, with its licence and publication, as in [BodyParts3D](#bodyparts3d-the-3d-model) above.
+
+### TotalSegmentator
+
+- **TotalSegmentator** (Apache-2.0, https://github.com/wasserth/TotalSegmentator). A build tool only: its `total`
+  task segmented the CT. No TotalSegmentator model or code ships in the package.
+
+### Each part's model
+
+Each female part's `models.female` names the dataset its geometry comes from, with that dataset's licence; `method`
+says how it was made. These are the only pairs:
+
+| `dataset` | `licence` | `method` | Parts |
+|---|---|---|--:|
+| `'HuBMAP VH_F v1.10'` | `'CC BY 4.0'` | `'registered-mesh'` | 63 |
+| `'VHF CT'` | `'NLM Terms and Conditions'` | `'ct-segmentation'` | 39 |
+| `'VHF CT'` | `'NLM Terms and Conditions'` | `'template-fit'` | 1 (the right humerus) |
+| `'BodyParts3D 4.0'` | `'CC BY 4.0'` | `'template-fit'` | 167 |
+
+`sourceIds` are the part's IDs in that dataset's own terms:
+
+- **HuBMAP:** the node names in `3d-vh-f-united.glb`, such as `VH_F_sacrum`. A femur lists its own node,
+  `VH_F_femur_L` or `VH_F_femur_R`, then the six condyle patches merged into it (such as
+  `VH_F_lateral_condyle_of_femur_inf_L`).
+- **The CT:** the TotalSegmentator `total` class the bone was segmented as, written `TotalSegmentator:<class>`, such as
+  `TotalSegmentator:rib_left_1`. TotalSegmentator has one class for all the costal cartilage, split by the nearest
+  rib: costal cartilage 3 of the left side is `TotalSegmentator:costal_cartilages#left_3`.
+- **BodyParts3D:** the male part's BodyParts3D file IDs, as in his `models.male`, such as `FJ3372` and `FJ3376` (the
+  sesamoid bones of the right foot).
+
+**The one exception: the right humerus** (`FMA23130`). The scan cuts her right humerus off along about 20 cm of its
+shaft, so the shipped one is her own CT-segmented left humerus, mirrored and fitted to what the scan holds of the
+right. Its template is hers, not BodyParts3D's, so it keeps `'VHF CT'` and the NLM terms, with method `'template-fit'`
+and `sourceIds` `['TotalSegmentator:humerus_left']`.
+
+### Changes made to the data, and the donor
+
+- **Changes made to the data:**
+  1. **Registration.** HuBMAP's bones were moved onto the CT with rigid fits.
+  2. **CT segmentation.** The ribs, costal cartilages 1 to 5, clavicles, scapulae and humeri were segmented from the
+     CT.
+  3. **Template fits.** BodyParts3D's male skull, teeth and hyoid were warped to the CT. The forearms and hands are
+     one scaled rigid copy of the male template per side, and so are the feet. Costal cartilages 6 and 7 were fitted
+     between her ribs and sternum.
+  4. **Mirroring.** The right humerus, and the right forearm and hand, are mirror images of the left.
+  5. **Re-posing.** The bones were moved to the male standing pose so the body does not jump when the sex changes:
+     the trunk bend is spread over the spine, the limbs turn about their joints, and the joints are seated.
+  6. **Simplification.** The same simplification as the male layers, with an error of 0.0022, then the body's
+     placement offset and quantisation (`KHR_mesh_quantization`).
+- **What to know about the donor.** The Visible Human Female was 59 years old. She had no upper teeth and six lower
+  front teeth, so the teeth are the template's, not hers. The hands and feet are scaled male template shapes in the
+  standard pose, not her own bones. The sixth lumbar vertebra and its disc are real anatomical variants of this donor
+  and are marked `variant`. Their IDs start with `variant:` because the FMA has no concept for them.
+
+## HuBMAP Human Reference Atlas: the lungs
+
+- **What:** the five lung lobes in `assets/male/organs.glb`: the upper, middle and lower lobes of the right lung
+  (`FMA7333`, `FMA7383`, `FMA7337`) and the upper and lower lobes of the left lung (`FMA7370`, `FMA7371`). In the
+  catalog (`src/data/organs.ts`) each lobe's `models.male` names this dataset, with method `'registered-mesh'`, and
+  lists in `sourceIds` the HuBMAP nodes merged into it.
+- **Source:** the Human Reference Atlas (HRA) 3D Reference Organ for Lung, Male, v1.4, published by HuBMAP: the file
+  `3d-vh-m-lung.glb`, https://cdn.humanatlas.io/digital-objects/ref-organ/lung-male/v1.4/assets/3d-vh-m-lung.glb
+  (the build checks it against a pinned sha256). The HRA describes it as created using data from the Visible Human
+  Male, provided by the National Library of Medicine.
+- **Creators:** Kristen Browne and Heidi Schlehlein.
+- **Citation, as the HRA gives it:** Browne, Kristen, and Heidi Schlehlein. 2024. "3D Reference Organ for Lung, Male v1.4." https://doi.org/10.48539/HBM532.KLZD.394. Accessed on June 15, 2024.
+- **Licence:** Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+- **Dataset page:** https://lod.humanatlas.io/ref-organ/lung-male/v1.4
+
+**Changes made to the data.** The lobes are an adaptation of HuBMAP's lung: segment surfaces merged into five lobes; moved, rotated and scaled into the BodyParts3D body by a rigid pose from the segmental airway landmarks, then per-axis scale factors, then a smooth warp. In detail:
+
+1. **Five lobes.** Each lobe is the merge of the surfaces under its HuBMAP lobe node: its bronchopulmonary segment
+   surfaces and its hilum piece. The lung-level hilum surfaces `VH_M_hilum_R` and `VH_M_hilum_L` were dropped: they
+   repeat the lobes' hilum pieces triangle for triangle. HuBMAP's bronchi and their cartilage are not shipped; they
+   were read only to fit the lobes.
+2. **Fitted into the BodyParts3D body, each lung on its own.** HuBMAP's lung comes from another man's body, so each
+   lung was fitted to the BodyParts3D airways and checked against the BodyParts3D ribs, heart and diaphragm:
+   - **Rigid pose from airway landmarks.** HuBMAP's 19 segmental bronchi (10 right, 9 left) were paired with
+     BodyParts3D's segmental bronchial trees of the same segments. The lung was turned and moved, without scaling, to
+     match each pair's origin (where the bronchus leaves the hilum) and a point 50 mm along it: 7.8° on the right and
+     7.2° on the left.
+   - **Per-axis factors.** It was then scaled along each axis about its airway hilum and moved by at most 16 mm, by a
+     bounded search against the checks below. The factors (left–right, up–down, front–back) are 1.071, 1.120 and
+     0.910 for the right lung and 0.965, 1.160 and 0.936 for the left.
+   - **A smooth warp.** A radial-basis warp (support radius 8 cm, no triangle turned over) pushed the lung surface off
+     the ribs, heart walls and diaphragm and pulled it over the airways. Its largest displacement is 27.4 mm on the
+     right and 20.9 mm on the left.
+   - **Checked.** The build fails unless each lung holds at least 95% of its side's segmental airway vertices and no
+     rib, heart-wall or diaphragm vertex lies more than 5 mm inside it: right 95.8%, deepest 3.5 mm; left 96.2%,
+     deepest 3.5 mm.
+3. **Not simplified.** The lobes ship with every triangle of their surfaces (16,664 in all). Like the rest of the
+   layer, they were moved by the body's placement offset, quantised (`KHR_mesh_quantization`) and merged into the
+   organs layer's mesh.
+
+HuBMAP and the HRA's creators do not endorse this package or any use of it.
+
+## Uberon: mapping, synonyms and fallback definitions
+
+- **What:** the mapping from FMA IDs to anatomy terms, the part synonyms in the catalog, and part descriptions
+  where NCIt has none.
+- **Source:** Uberon multi-species anatomy ontology, `uberon-basic` release v2026-11-05.
+- **Licence:** Creative Commons Attribution 3.0 Unported (CC BY 3.0), https://creativecommons.org/licenses/by/3.0/
+- **Project:** https://github.com/obophenotype/uberon
+- **Changes:** synonyms are Uberon's exact synonyms and label, without those equal to the part's name;
+  definitions lost their trailing source tags (such as `[VSAO, modified]`). A part with no Uberon term of its
+  own takes the term of its nearest more general FMA class (for example *femur* for *Right femur*).
+  Definitions Uberon generates from its logical axioms (tagged `OBOL:automatic` or "Automatically generated
+  definition", or in the form "A … that is part of …") are not used; such a part is described by the
+  nearest more general FMA class that has a written definition, at most three classes further up (for
+  example NCIt's *clavicle* text for *Right clavicle*).
+
+## NCI Thesaurus OBO Edition: definitions
+
+- **What:** most part descriptions in the catalog.
+- **Source:** NCI Thesaurus OBO Edition, release v2026-03-19.
+- **Licence:** Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+- **Project:** https://github.com/ncit-obo-org/ncit-obo-edition
+
+## Foundational Model of Anatomy (FMA): identifiers
+
+- **What:** part and group IDs (for example `FMA24474`, the right femur), and the FMA English labels used as
+  names for most groups and for the seven bones that have no mesh (the coccyx and the ear ossicles). No FMA
+  data files ship in the package.
+- **Project:** Structural Informatics Group, University of Washington,
+  http://sig.biostr.washington.edu/projects/fm/

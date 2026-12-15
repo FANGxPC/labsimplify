@@ -1,4 +1,4 @@
-"""Create the explicitly fictional, text and scan report fixtures for LabSimplify."""
+"""Create fictional selectable-text, scanned-OCR, and detailed multi-panel report fixtures for LabSimplify."""
 
 from pathlib import Path
 
@@ -45,6 +45,65 @@ VISITS = [
             ("Total Cholesterol", "181", "mg/dL", "140", "220"),
             ("HDL Cholesterol", "54", "mg/dL", "40", "70"),
             ("LDL Cholesterol", "105", "mg/dL", "60", "140"),
+        ],
+    },
+]
+
+DETAILED_VISITS = [
+    {
+        "date": "2026-08-14",
+        "filename": "lab-report-detailed-visit-1.pdf",
+        "subtitle": "Baseline Annual Comprehensive Wellness Panel (Fasting: 10 hrs)",
+        "sections": [
+            (
+                "METABOLIC, KIDNEY & LIVER PANEL",
+                [
+                    ("Creatinine", "1.4", "mg/dL", "0.7", "1.3", "H"),
+                    ("eGFR", "56", "mL/min/1.73m2", "60", "120", "L"),
+                    ("ALT", "72", "U/L", "7", "45", "H"),
+                    ("Glucose", "124", "mg/dL", "70", "99", "H"),
+                    ("Hemoglobin A1C", "6.2", "%", "4.0", "5.6", "H"),
+                ],
+            ),
+            (
+                "COMPLETE BLOOD COUNT (CBC) & LIPID PANEL",
+                [
+                    ("Hemoglobin", "11.1", "g/dL", "12.0", "16.0", "L"),
+                    ("WBC", "12.2", "K/uL", "4.0", "11.0", "H"),
+                    ("Platelets", "236", "K/uL", "150", "400"),
+                    ("Total Cholesterol", "234", "mg/dL", "140", "220", "H"),
+                    ("HDL Cholesterol", "35", "mg/dL", "40", "70", "L"),
+                    ("LDL Cholesterol", "162", "mg/dL", "60", "140", "H"),
+                ],
+            ),
+        ],
+    },
+    {
+        "date": "2026-11-18",
+        "filename": "lab-report-detailed-visit-2.pdf",
+        "subtitle": "3-Month Follow-Up Comprehensive Wellness Panel (Fasting: 10 hrs)",
+        "sections": [
+            (
+                "METABOLIC, KIDNEY & LIVER PANEL",
+                [
+                    ("Creatinine", "1.2", "mg/dL", "0.7", "1.3"),
+                    ("eGFR", "64", "mL/min/1.73m2", "60", "120"),
+                    ("ALT", "64", "U/L", "7", "45", "H"),
+                    ("Glucose", "114", "mg/dL", "70", "99", "H"),
+                    ("Hemoglobin A1C", "5.9", "%", "4.0", "5.6", "H"),
+                ],
+            ),
+            (
+                "COMPLETE BLOOD COUNT (CBC) & LIPID PANEL",
+                [
+                    ("Hemoglobin", "11.4", "g/dL", "12.0", "16.0", "L"),
+                    ("WBC", "7.8", "K/uL", "4.0", "11.0"),
+                    ("Platelets", "248", "K/uL", "150", "400"),
+                    ("Total Cholesterol", "214", "mg/dL", "140", "220"),
+                    ("HDL Cholesterol", "37", "mg/dL", "40", "70", "L"),
+                    ("LDL Cholesterol", "148", "mg/dL", "60", "140", "H"),
+                ],
+            ),
         ],
     },
 ]
@@ -127,6 +186,104 @@ def draw_vector_report(path: Path, visit: dict) -> None:
     page.save()
 
 
+def draw_detailed_report(path: Path, visit: dict) -> None:
+    page_width, page_height = letter
+    page = canvas.Canvas(str(path), pagesize=letter)
+    page.setTitle("Fictional Detailed Comprehensive Wellness Panel")
+    page.setAuthor("LabSimplify detailed demo fixture")
+
+    for page_idx, (section_title, rows) in enumerate(visit["sections"], start=1):
+        page.setFillColorRGB(0.97, 0.98, 0.96)
+        page.rect(0, 0, page_width, page_height, fill=1, stroke=0)
+
+        page.setFillColorRGB(0.14, 0.39, 0.34)
+        page.roundRect(44, page_height - 76, 32, 32, 6, fill=1, stroke=0)
+        page.setFillColorRGB(1, 1, 1)
+        page.setFont("Helvetica-Bold", 15)
+        page.drawCentredString(60, page_height - 65, "M")
+
+        page.setFillColorRGB(0.1, 0.2, 0.19)
+        page.setFont("Helvetica-Bold", 17)
+        page.drawString(88, page_height - 58, "Meridian Diagnostic Center")
+        page.setFillColorRGB(0.42, 0.51, 0.47)
+        page.setFont("Helvetica", 9)
+        page.drawString(88, page_height - 74, "Lab name: Meridian Diagnostic Center")
+        page.drawRightString(page_width - 44, page_height - 58, f"Page {page_idx} of {len(visit['sections'])}")
+
+        page.setFillColorRGB(0.62, 0.39, 0.16)
+        page.roundRect(44, page_height - 118, page_width - 88, 22, 5, fill=1, stroke=0)
+        page.setFillColorRGB(1, 1, 1)
+        page.setFont("Helvetica-Bold", 8.5)
+        page.drawCentredString(page_width / 2, page_height - 110, "FICTIONAL COMPREHENSIVE DEMO · INVENTED VALUES FOR EDUCATION ONLY")
+
+        page.setFillColorRGB(0.1, 0.2, 0.19)
+        page.setFont("Helvetica-Bold", 18)
+        page.drawString(44, page_height - 156, visit["subtitle"])
+        page.setFillColorRGB(0.38, 0.48, 0.44)
+        page.setFont("Helvetica", 9.5)
+        page.drawString(44, page_height - 174, f"Collection date: {visit['date']}  ·  Sample: Venous serum & whole blood")
+        page.drawString(44, page_height - 190, "Ordered panel: Comprehensive Metabolic + Liver + Glucose + CBC + Lipid Profile")
+
+        page.setFillColorRGB(0.15, 0.41, 0.35)
+        page.setFont("Helvetica-Bold", 10)
+        page.drawString(44, page_height - 224, section_title)
+
+        x = 52
+        y = page_height - 252
+        page.setFillColorRGB(0.90, 0.94, 0.91)
+        page.roundRect(38, y - 12, page_width - 76, 26, 4, fill=1, stroke=0)
+        page.setFillColorRGB(0.28, 0.40, 0.36)
+        page.setFont("Helvetica-Bold", 9)
+        page.drawString(x, y, "TEST")
+        page.drawString(225, y, "RESULT")
+        page.drawString(315, y, "UNIT")
+        page.drawString(425, y, "REFERENCE INTERVAL")
+        page.drawString(548, y, "FLAG")
+
+        y -= 44
+        for row in rows:
+            name, value, unit, low, high, *flags = row
+            flag = flags[0] if flags else ""
+            if flag == "H":
+                page.setFillColorRGB(0.99, 0.96, 0.92)
+                page.roundRect(40, y - 12, page_width - 80, 30, 4, fill=1, stroke=0)
+            elif flag == "L":
+                page.setFillColorRGB(0.93, 0.96, 0.99)
+                page.roundRect(40, y - 12, page_width - 80, 30, 4, fill=1, stroke=0)
+
+            page.setFillColorRGB(0.1, 0.2, 0.19)
+            page.setFont("Helvetica-Bold" if flag else "Helvetica", 11)
+            page.drawString(x, y, name)
+            page.drawString(225, y, value)
+            page.setFont("Helvetica", 10.5)
+            page.drawString(315, y, unit)
+            page.drawString(425, y, f"{low} - {high}")
+            if flag:
+                page.setFillColorRGB(0.65, 0.33, 0.12) if flag == "H" else page.setFillColorRGB(0.18, 0.42, 0.58)
+                page.setFont("Helvetica-Bold", 11)
+                page.drawString(548, y, flag)
+            page.setStrokeColorRGB(0.86, 0.89, 0.86)
+            page.setLineWidth(0.5)
+            page.line(44, y - 15, page_width - 44, y - 15)
+            y -= 48
+
+        page.setFillColorRGB(0.94, 0.96, 0.93)
+        page.roundRect(44, 130, page_width - 88, 62, 6, fill=1, stroke=0)
+        page.setFillColorRGB(0.24, 0.37, 0.33)
+        page.setFont("Helvetica-Bold", 9.5)
+        page.drawString(56, 174, "LABORATORY COMMENTARY (FICTIONAL DEMO)")
+        page.setFont("Helvetica", 9)
+        page.drawString(56, 158, "Flags (H = above printed interval, L = below printed interval) mark values outside this mock lab's range.")
+        page.drawString(56, 144, "Values should be reviewed alongside personal symptoms, fasting status, medications, and clinician judgment.")
+
+        page.setFillColorRGB(0.45, 0.52, 0.49)
+        page.setFont("Helvetica", 8.5)
+        page.drawString(44, 86, "Every test name, value, unit, interval, and flag in this sample PDF is invented for demonstration.")
+        page.showPage()
+
+    page.save()
+
+
 def draw_scan_image(path: Path, visit: dict) -> None:
     width, height = 1600, 2200
     image = Image.new("RGB", (width, height), "#f9faf6")
@@ -171,7 +328,6 @@ def draw_scan_image(path: Path, visit: dict) -> None:
     draw.text((128, 1810), "Every test name, value, unit, interval, and flag on this page is invented.", font=small, fill="#705d43")
     draw.text((128, 1855), "Intervals are for interface demonstration, not recommended thresholds.", font=small, fill="#705d43")
 
-    # The scanned visit is intentionally raster-only so the local OCR path is demonstrable.
     png_path = path.with_suffix(".png")
     image.save(png_path, format="PNG", optimize=True)
     page = canvas.Canvas(str(path), pagesize=letter)
@@ -186,6 +342,8 @@ def draw_scan_image(path: Path, visit: dict) -> None:
 def main() -> None:
     draw_vector_report(OUTPUT / VISITS[0]["filename"], VISITS[0])
     draw_scan_image(OUTPUT / VISITS[1]["filename"], VISITS[1])
+    for detailed in DETAILED_VISITS:
+        draw_detailed_report(OUTPUT / detailed["filename"], detailed)
 
 
 if __name__ == "__main__":

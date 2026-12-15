@@ -8,12 +8,19 @@ LabSimplify is a free, browser-only prototype that helps people read common lab 
 
 ## Try it
 
-Use the fictional case to see a selectable-text PDF and a scanned PDF pass through the same local extraction and review flow. The sample’s names, values, units, dates, intervals, and flags are invented. Its intervals are for interface demonstration only and are not recommended thresholds.
+Launch the instant **detailed multi-panel demo report** (`lab-report-detailed-visit-1.pdf` and `lab-report-detailed-visit-2.pdf`) for a realistic 2-visit baseline-vs-followup wellness checkup spanning High (`H`), Low (`L`), and Within-range findings across all five body systems, or test local PDF + scanned OCR extraction (`lab-report-visit-1.pdf` and `lab-report-visit-2-scan.pdf`). Every sample name, value, unit, date, interval, and flag is invented.
 
-After reviewing the rows, the prototype can:
+After reviewing or launching a report, the prototype can:
+
+- Show a top **In plain English · 30-second takeaway** summarizing how related tests fit together (blood sugar pair, cholesterol balance, liver, kidney, oxygen/blood), what looks reassuringly in range, practical everyday habits, symptoms to mention sooner, and optional 1-click **Gemini AI** simplification backed only by trusted medical sites.
+- Spotlight out-of-range findings right away with plain-language distance from each printed interval, side-by-side "Inside normal range vs. Your report" visual stories, everyday triggers, helpful daily habits, symptom watch-outs, and clinician questions.
+- Answer report questions via the **Ask Q&A** tab (or jump from any test card) using verified offline MedlinePlus guides or an optional free Gemini API key with Google Search grounding restricted to trusted medical domains (MedlinePlus, NIH, CDC, WHO, Mayo Clinic, Cleveland Clinic, NKF, AHA, ADA, NHS, Reactome, UniProt).
 
 - Explain creatinine, eGFR, ALT, glucose, Hemoglobin, Hemoglobin A1C, white blood cell count, platelet count, total cholesterol, HDL, and LDL with short source-linked guides.
-- Follow a selected marker through a body → sample → measurement diagram, then open an interactive 3D molecule/protein view or a locally built concept scene for kidney filtration, blood cells, platelet plug formation, or a cholesterol-carrying particle.
+- Show the whole uploaded panel at once on a normalized interval spectrum alongside connected biomarker visuals (kidney filtration balance, sugar today vs. 3-month HbA1c, lipid cargo split, and blood cell triad).
+- Explore a real 3D anatomical organ, skin shell, and arterial vessel atlas adapted from `human-autonomy` (BodyParts3D / HuBMAP, CC BY 4.0), colored by each body system's confirmed report interval status with direct 3D organ click selection.
+- Interact with live, report-linked biological simulations (glomerular filtration, ALT enzyme release, glucose uptake, 120-day glycation, oxygen delivery, immune patrol, platelet plug repair, and distinct LDL vs. HDL lipid transport) with scenario presets and sliders.
+- Open 3D structures powered by RCSB PDB (`1HHO` hemoglobin tetramer + heme, `3IHJ` ALT1), AlphaFold (`P24298`, `P68871`), PubChem (`588`, `5793`, `5997`), and animated 3D concept scenes, plus opt-in Reactome pathway SVG diagrams, UniProt summaries, PubChem 2D chemistry, and Wikimedia reference overviews.
 - Open an inline explanation for supported units such as mg/dL or K/uL and report flags such as H, without changing the report’s original wording or range.
 - Show the exact value, unit, printed interval, status, source quote, page number, and original page preview.
 - Filter confirmed results by associated body system in a manually rotatable Three.js scene, with an always-visible button list for equivalent navigation.
@@ -33,7 +40,7 @@ The screenshots show the same source-row outline working with the synthetic scan
 
 ## Run locally
 
-Requires Node.js 20.19+ or 22.12+ and npm for the current Vite version. The app has no API key or `.env` setup.
+Requires Node.js 20.19+ or 22.12+ and npm for the current Vite version. The app works out of the box with no backend or required API keys. For local demos with pre-connected Gemini Q&A/summaries, copy `.env.example` to `.env.local` (gitignored) and set `VITE_GEMINI_API_KEY`; never commit or deploy personal keys in public static builds.
 
 ```bash
 npm install
