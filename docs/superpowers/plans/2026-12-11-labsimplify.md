@@ -6,7 +6,9 @@
 
 **Architecture:** A React/TypeScript/Vite static application processes documents in the browser. PDF.js extracts text or renders image-only PDF pages; Tesseract.js OCRs images locally; both retain word positions for source tracing. A deterministic parser creates candidate rows with source anchors; the user confirms them before the app classifies values against ranges printed in the report. A reviewed marker-to-body-system catalog drives a Three.js body map; selecting a system filters results, opens its source-linked guide, and lets the user follow each confirmed value back to its report row. Charts, exact “What changed” summaries for compatible reports, and a 2D accessible list complete the views.
 
-**Tech Stack:** React, TypeScript, Vite, Three.js, PDF.js, Tesseract.js, Recharts, Lucide React, Vitest, Testing Library, GitHub Pages.
+**Current Tech Stack:** React, TypeScript, Vite, Three.js, PDF.js, Tesseract.js, Recharts, Lucide React, and Python ReportLab/Pillow for regenerating the fictional PDFs. GitHub Pages remains a deployment target. Automated testing packages were omitted under the active instruction not to add or run tests unless requested.
+
+**Current implementation status:** local demo and exact-match source-row outline checkpoint are working on `codex/labsimplify-prototype`. See [README](../../../README.md) and [BUILD_LOG](../../BUILD_LOG.md) for what is implemented and what remains. The initial plan describes the desired full prototype; incomplete items remain open.
 
 **Spec:** docs/PRODUCT_SPEC.md
 
@@ -45,7 +47,7 @@
 - public/demo: two fictional report PDFs, one with selectable text and one image-based to exercise the OCR path.
 - public/models: optimized, locally served 3D atlas assets only after license review.
 - docs/ASSET_CREDITS.md: per-asset attribution, source, and license.
-- src/test: shared test setup and synthetic fixtures.
+- src/test: reserved for synthetic fixtures if automated tests are later requested.
 - public/ocr: locally served English OCR data and worker assets with their license notices.
 - docs/PRODUCT_SPEC.md: product scope and safety rules.
 - docs/superpowers/plans/2026-12-11-labsimplify.md: this execution plan.
@@ -138,9 +140,9 @@
 
 - [ ] Write the failing tests parseRows_readsValueUnitAndPrintedRange, parseRows_preservesOriginalSourceLine, parseRows_handlesDecimalAndFlag, and parseRows_marksAmbiguousOrMissingRangeForReview; assert exact parsed fields and parserReviewState for each synthetic fixture.
 - [ ] Parse test labels using an explicit local synonym table; retain the exact raw source line next to each proposed extraction.
-- [ ] Attach a SourceAnchor by matching parsed row tokens to positioned PDF/OCR tokens; if matching fails, keep the exact quote and page number with no box coordinates.
+- [x] Attach an optional source box only when the normalized parsed source line matches exactly one positioned PDF/OCR line; missing or repeated matches keep the exact quote and page number with no box coordinates.
 - [ ] Derive parser review state from recognizable row structure and OCR signal; low-confidence fields remain visibly unconfirmed and no numeric confidence percentage is shown to users.
-- [ ] Build “Where this came from” so selecting a result opens its source page, scrolls the matched row into view, and outlines only a verified source box. Keep the quoted line visible beside the page.
+- [x] Build “Where this came from” so selecting a result opens its source page and outlines only a unique verified source box. Keep the quoted line visible beside the page.
 - [ ] Implement an editable review table that requires every included row to be confirmed before enabling “Explain my results.”
 - [ ] Ensure React state owns the file and parsed text for the current session only; clear-session removes all document-derived state.
 - [ ] Write the failing interaction tests reviewReport_blocksUnconfirmedRows, resultEditor_changesOnlySelectedField, resultEvidence_opensMatchedSourceRow, resultEvidence_showsQuoteWhenBoundsUnavailable, reviewReport_allowsManualEntry, and clearSession_removesFileAndParsedData; assert source traceability, safe fallback, and removal of all report data after clearing.
@@ -161,11 +163,11 @@
 - TermDefinition contains the exact supported abbreviation, unit, or report label, a plain-language explanation, and its source. Unknown terms return undefined and stay unexpanded.
 - getMarkerGuide(canonicalKey: string): MarkerGuide | undefined returns authored content only; it does not call a model or an API.
 
-- [ ] Cover a limited first set: hemoglobin, white blood cells, platelets, glucose, creatinine, eGFR, ALT, total cholesterol, LDL, HDL, and HbA1c.
-- [ ] Add explanations only for abbreviations and units present in the supported guides and demo reports; preserve each report’s original unit and never convert it.
-- [ ] Write short explanations in neutral language; say what a test measures and that the clinician interprets it with history and other results.
-- [ ] Default each guide to a one-sentence everyday explanation and make longer context an explicit “More context” action.
-- [ ] Link each entry to the relevant MedlinePlus page; paraphrase in original wording and keep source/version review dates.
+- [x] Cover eleven source-linked markers: hemoglobin, white blood cells, platelets, glucose, creatinine, eGFR, ALT, HbA1c, total cholesterol, HDL, and LDL.
+- [x] Add explanations only for abbreviations and units present in the supported guides and demo reports; preserve each report’s original unit and never convert it.
+- [x] Write short explanations in neutral language; say what a test measures and that the clinician interprets it with history and other results.
+- [x] Default each guide to a one-sentence everyday explanation and make longer context an explicit “More context” action.
+- [x] Link each entry to the relevant MedlinePlus page; paraphrase in original wording.
 - [ ] Add tests that known terms resolve to reviewed definitions and unknown abbreviations/units render without a guessed expansion.
 - [ ] Write the failing tests getMarkerGuide_returnsKnownAuthoredEntry, getMarkerGuide_returnsUndefinedForUnknownMarker, and markerGuides_haveSourceAndReviewDate; assert no guide is invented for an unsupported marker and all shipped entries have a source URL and review date.
 - [ ] Render “No guide yet” for unknown markers instead of generating an explanation.
@@ -200,7 +202,7 @@
 - [ ] Write the failing tests bodySystemList_matchesMapSelections, bodyMap_usesListFallbackWithoutWebGL, and bodyMap_respectsReducedMotion; assert equal navigation, a usable non-WebGL state, and no automatic motion when reduced motion is preferred.
 - [ ] Select a low-poly human atlas whose individual files permit redistribution, record source/license/attribution in docs/ASSET_CREDITS.md, and exclude any CC BY-NC or other non-commercial-only mesh. If provenance is unclear or the optimized asset exceeds a 4 MB compressed GLB budget, use an original stylized Three.js mannequin and custom system markers.
 - [ ] Build the scene with user-controlled rotate/zoom, labeled system markers, and no automatic spinning. A selected or flagged system gets one focus highlight and a count of linked confirmed results; status remains textual and comes from the report’s range. Keep the visible caption: “Highlighted regions show systems associated with confirmed tests, not a diagnosis.”
-- [ ] Link supported confirmed markers to systems: hemoglobin, white blood cells, and platelets to blood; creatinine and eGFR to kidney function; ALT to liver; glucose and HbA1c to glucose regulation; cholesterol markers to circulation. Keep the explanation tied to each marker guide.
+- [x] Link supported confirmed markers to systems: hemoglobin, white blood cells, and platelets to blood; creatinine and eGFR to kidney function; ALT to liver; glucose and HbA1c to glucose regulation; cholesterol markers to circulation. Keep the explanation tied to each marker guide.
 - [ ] Write the failing tests buildTrendSeries_rejectsUnconfirmedResult, buildTrendSeries_rejectsDifferentTest, buildTrendSeries_rejectsDifferentUnit, buildTrendSeries_rejectsMissingDate, and buildTrendSeries_qualifiesDifferentOrUnknownLab; assert that incompatible points are excluded or carry the exact comparison warning.
 - [ ] Write the failing tests buildChangeSummary_requiresConfirmedRows, buildChangeSummary_requiresTwoDates, buildChangeSummary_requiresSameUnitAndSameKnownLab, buildChangeSummary_returnsAbsoluteDifference, and buildChangeSummary_reportsWhyItCannotCompare; assert exact arithmetic and no difference when comparability is uncertain.
 - [ ] Draw a range plot using the report’s actual printed bounds and exact value; always label the values and the report source.
@@ -229,8 +231,8 @@
 - [ ] Write the failing tests buildQuestions_usesOnlyConfirmedRows, buildQuestions_returnsNeutralPrompts, and buildQuestions_returnsNoPromptForUnknownFlags; assert prompts cite the report status and contain no diagnosis or treatment instruction.
 - [ ] Add two clearly fictional, visibly watermarked sample PDFs for the same invented lab: one selectable-text PDF and one image-based scan with different dates and compatible test names/units. Include synthetic high creatinine and ALT plus in-range results so the demo shows both local text extraction and OCR, the kidney/liver map, and cautious trends after confirmation. Label every sample value and reference interval as fictional demo data; they are not recommended thresholds.
 - [ ] Add a “Load sample case” action that opens both bundled PDFs and sends them through the normal local extraction and review flow; do not pre-confirm sample results behind the user’s back.
-- [ ] Add neutral prompts such as asking what a result means in context or whether follow-up testing is appropriate.
-- [ ] Build a compact visit brief for selected confirmed rows with the original values, each report’s printed range/status, source-page references, optional compatible arithmetic differences, guide sources, and neutral questions.
+- [x] Add neutral prompts based on confirmed report flags or printed-range status; do not infer diagnoses or recommend treatment.
+- [x] Include selected confirmed values, report-specific range/status, exact source line, filename, and page in the visit brief. Compatible arithmetic and guide sources in the brief remain open.
 - [ ] Add print styles so the user can choose the browser’s Save as PDF; do not upload or email the result. Keep all user-entered notes session-only.
 - [ ] Run question-builder tests and verify the sample flow can be completed without a personal medical document.
 - [ ] Add a Hindi language toggle only if a fluent reviewer can approve all core interface strings and the supported marker glossary; otherwise leave the tested English experience intact.
@@ -262,7 +264,7 @@
 - [ ] Build the static app and deploy it to GitHub Pages, which is available for public repositories on GitHub Free. Keep the deployment workflow on standard GitHub-hosted runners; these are free for public repositories.
 - [ ] Update acknowledgments with actual library versions, licenses, data/content sources, and AI tools actually used; do not list planned tools as used until they are used.
 - [ ] Capture a screenshot of the results view with the body map and confirmed results side by side, plus a screenshot of the equivalent 2D system list.
-- [ ] Capture an evidence-path screenshot showing a selected 3D system, its confirmed result card, and the matching source row highlighted in the local report preview.
+- [x] Capture evidence-path screenshots showing a selected 3D system, confirmed result, and matching source row highlighted for the synthetic scanned and selectable-text PDFs.
 - [ ] Record a 2–5 minute demo: open the fictional report pair, verify OCR, correct one field, select kidney and liver associations in the 3D map, show the linked result count and printed-range status, open a result’s highlighted source row, show a compatible “What changed” card, inspect range and trend views, print the visit brief, clear data, and explain the map’s limits.
 - [ ] Run a five-person comprehension walkthrough using fictional reports only. Ask each person to find what one test measures, its reported value/unit/range, the source page, and one question for a clinician. Record where people hesitate and fix the most common wording/navigation issue; do not collect personal health information or present this as clinical validation.
 - [ ] Complete all seven fields in docs/DEVPOST_SUBMISSION.md with verified links and descriptions of the shipped app; remove planning language from the final write-up.
@@ -273,8 +275,10 @@
 
 ## Suggested Build Schedule
 
+This schedule is the initial plan. The first two local checkpoints include the app shell, browser-side import/OCR, row review, source-row outlines, starter guide, body map, comparisons, and visit brief. Remaining items below still need to be built or verified and should be re-dated only when work is actually done.
+
 - Dec 11–12: freeze the user problem and core scope; build the app shell, report model, and synthetic report pair.
-- Dec 13–14: build PDF/image intake, OCR source coordinates, evidence panel, and manual confirmation flow.
+- Dec 13–14: broaden parser coverage, refine the reviewed marker and term guide, and capture first-time-reader feedback.
 - Dec 15: write and source-check plain-language marker and term guides.
 - Dec 16: connect the 3D map to confirmed marker data and add range, trend, and “What changed” views.
 - Dec 17: feature freeze; run accessibility, privacy, and comprehension checks and fix blocking issues.

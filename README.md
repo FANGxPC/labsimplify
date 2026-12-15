@@ -1,64 +1,109 @@
 # LabSimplify
 
-**Understand what your lab report says.**
+**Understand the page. Know what to ask.**
 
-LabSimplify is a planned, free, browser-based tool that explains common lab reports in plain language and lets people explore values visually. Each result keeps the original wording, unit, printed range, and source location, so people can see what the report says, what a test measures, and what they may want to ask a clinician.
+LabSimplify is a free, browser-only prototype that helps people read common lab reports. It turns supported PDF or image rows into editable, user-confirmed results, explains eleven common tests in plain language, shows each value against the interval printed on its report, and connects selected tests to an illustrative 3D body-system map.
 
-> **Project status: planning.** This public repository currently contains the product brief and implementation plan. The app has not been built yet.
+> **Hackathon prototype.** This is an educational and appointment-preparation project. It does not diagnose, recommend treatment, or decide what a result means for an individual. It is not clinically validated.
 
-## Planned first release
+## Try it
 
-- Open the one-click fictional sample case or import a PDF/image report in the browser.
-- Extract text locally, then ask the user to verify every detected test, value, unit, and reference range before showing an explanation.
-- Explain common test abbreviations, units, report flags, and markers with a locally stored, source-linked glossary. Use simple language first and let people open more context when they want it.
-- Show each confirmed value against the reference range printed on that report.
-- Highlight the body system associated with a confirmed marker in an interactive 3D atlas, then let people follow the selection to the result and its source line.
-- Follow a result back to its exact source line on the uploaded report, with the matching page region highlighted when available.
-- Compare compatible reports with a plain “what changed” card showing dates, values, units, and arithmetic differences without calling a change better or worse.
-- Make a printable visit-preparation brief with confirmed values, their source pages, and neutral questions for a healthcare professional.
+Launch the instant **detailed multi-panel demo report** (`lab-report-detailed-visit-1.pdf` and `lab-report-detailed-visit-2.pdf`) for a realistic 2-visit baseline-vs-followup wellness checkup spanning High (`H`), Low (`L`), and Within-range findings across all five body systems, or test local PDF + scanned OCR extraction (`lab-report-visit-1.pdf` and `lab-report-visit-2-scan.pdf`). Every sample name, value, unit, date, interval, and flag is invented.
 
-The goal is for a first-time reader to understand what a test measures, what their own report states, where the displayed value came from, and what questions they could take to a clinician.
+After reviewing or launching a report, the prototype can:
 
-The first version will focus on common blood-test panels. It will not interpret X-rays or MRIs, diagnose conditions, recommend treatment, or generate an overall health score. The body view will have a keyboard-accessible 2D list fallback and will not label an organ as diseased based on a lab result. A Hindi interface and glossary are a stretch goal, contingent on human review of the translations.
+- Show a top **In plain English · 30-second takeaway** summarizing how related tests fit together (blood sugar pair, cholesterol balance, liver, kidney, oxygen/blood), what looks reassuringly in range, practical everyday habits, symptoms to mention sooner, and optional 1-click **Gemini AI** simplification backed only by trusted medical sites.
+- Spotlight out-of-range findings right away with plain-language distance from each printed interval, side-by-side "Inside normal range vs. Your report" visual stories, everyday triggers, helpful daily habits, symptom watch-outs, and clinician questions.
+- Answer report questions via the **Ask Q&A** tab (or jump from any test card) using verified offline MedlinePlus guides or an optional free Gemini API key with Google Search grounding restricted to trusted medical domains (MedlinePlus, NIH, CDC, WHO, Mayo Clinic, Cleveland Clinic, NKF, AHA, ADA, NHS, Reactome, UniProt).
+
+- Explain creatinine, eGFR, ALT, glucose, Hemoglobin, Hemoglobin A1C, white blood cell count, platelet count, total cholesterol, HDL, and LDL with short source-linked guides.
+- Show the whole uploaded panel at once on a normalized interval spectrum alongside connected biomarker visuals (kidney filtration balance, sugar today vs. 3-month HbA1c, lipid cargo split, and blood cell triad).
+- Explore a real 3D anatomical organ, skin shell, and arterial vessel atlas adapted from `human-autonomy` (BodyParts3D / HuBMAP, CC BY 4.0), colored by each body system's confirmed report interval status with direct 3D organ click selection.
+- Interact with live, report-linked biological simulations (glomerular filtration, ALT enzyme release, glucose uptake, 120-day glycation, oxygen delivery, immune patrol, platelet plug repair, and distinct LDL vs. HDL lipid transport) with scenario presets and sliders.
+- Open 3D structures powered by RCSB PDB (`1HHO` hemoglobin tetramer + heme, `3IHJ` ALT1), AlphaFold (`P24298`, `P68871`), PubChem (`588`, `5793`, `5997`), and animated 3D concept scenes, plus opt-in Reactome pathway SVG diagrams, UniProt summaries, PubChem 2D chemistry, and Wikimedia reference overviews.
+- Open an inline explanation for supported units such as mg/dL or K/uL and report flags such as H, without changing the report’s original wording or range.
+- Show the exact value, unit, printed interval, status, source quote, page number, and original page preview.
+- Filter confirmed results by associated body system in a manually rotatable Three.js scene, with an always-visible button list for equivalent navigation.
+- Compare dated visits and show later-minus-earlier arithmetic only when test, unit, date, and known lab identity meet the comparison rules.
+- Prepare a printable brief with selected values, report-specific ranges, source lines and pages, neutral questions, and an optional personal note.
+- Clear the active report session and revoke local page previews.
+
+The 3D figure is an original, simple geometry illustration. A highlight means that a confirmed test is associated with a body system; it does not show disease or locate a problem. The quoted source line is shown beside the original page. The page preview outlines a row only when its normalized text matches exactly one positioned PDF-text or OCR line. If a unique match cannot be verified, the quote remains visible and no outline is drawn.
+
+Optional structure views use fixed public records only: PubChem 3D conformers for creatinine, glucose, and cholesterol, and AlphaFold predictions for GPT1/ALT and hemoglobin beta. These are reference structures, not models from the user's sample. Other 3D scenes are simplified illustrations built by the app. Every view is labeled with its scope and limits.
+
+The screenshots show the same source-row outline working with the synthetic scanned and selectable-text PDFs:
+
+![Fictional scanned report with the matched row outlined beside the 3D body-system map](docs/screenshots/scanned-source-row-highlight.png)
+
+![Fictional selectable-text report with the matched row outlined beside the 3D body-system map](docs/screenshots/selectable-source-row-highlight.png)
+
+## Run locally
+
+Requires Node.js 20.19+ or 22.12+ and npm for the current Vite version. The app works out of the box with no backend or required API keys. For local demos with pre-connected Gemini Q&A/summaries, copy `.env.example` to `.env.local` (gitignored) and set `VITE_GEMINI_API_KEY`; never commit or deploy personal keys in public static builds.
+
+```bash
+npm install
+npm run dev
+```
+
+To create and serve a production build locally:
+
+```bash
+npm run build
+npm run preview
+```
+
+The example reports can be regenerated with Python using the free tools listed in [`requirements-demo.txt`](requirements-demo.txt):
+
+```bash
+python3 -m pip install -r requirements-demo.txt
+python3 tools/generate_demo_reports.py
+```
+
+## What the prototype supports
+
+- PDF, JPEG, PNG, and WebP files up to 15 MB; PDFs up to 15 pages.
+- Selectable PDF text with PDF.js. Pages without usable text and image files use locally bundled Tesseract.js OCR.
+- Deterministic extraction of rows with numeric values, units, and a two-sided printed interval. OCR and parser output is unconfirmed until the user reviews it.
+- Manual row entry for documents or tests that are not recognized.
+- English explanations for eleven markers across Kidney, Liver, Glucose, Blood, and Circulation: creatinine, eGFR, ALT, glucose, Hemoglobin, Hemoglobin A1C, white blood cell count, platelet count, total cholesterol, HDL, and LDL.
+- Statuses based only on the confirmed report interval: below, within, above, or needs review.
+
+The parser is intentionally narrow. It can miss unusual layouts, flags, non-numeric results, one-sided intervals, or locale-specific date formats. A missing or ambiguous date should be set or corrected in review. If a test is unsupported, use the visible manual-entry path and confirm the source details yourself. A displayed range status describes the report, not a diagnosis.
 
 ## Privacy and cost
 
-The design is client-only: the selected report stays in the browser and is not sent to an AI provider or application server. Report data will not be persisted by default; a clear action will remove it from the active session. The app will not need an account, API key, paid model, paid API, analytics service, or subscription.
+- The browser reads the selected file locally. Report files, extracted text, values, and ranges stay in the page session and are not sent to a backend, hosted AI model, analytics service, or third-party OCR service.
+- PDF.js, the OCR worker, the OCR model, and the Three.js scene are bundled or loaded from this site. No paid API, account, subscription, or custom domain is required.
+- The OCR worker is configured not to cache training data. The app does not write reports to localStorage or an account. Clearing the session removes report state and revokes the temporary local preview URLs.
+- The fictional sample PDFs are static public files. Fetching those examples does not send a user document; every sample value, interval, and flag is invented.
+- Only after the user opens a molecular structure view, the browser may request a fixed PubChem compound ID or AlphaFold protein accession. Those public identifiers are not derived from the report; no report content is sent. The model views need an internet connection, while concept scenes work locally.
+- Public data services and MedlinePlus receive ordinary network metadata when a user opens a structure or source link. The app does not attach report content to those requests.
 
-The planned stack uses free, open-source packages and a public GitHub repository. GitHub Pages is the planned static demo host; it is available for public repositories on GitHub Free. See the [GitHub Pages limits and availability](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
+See [Privacy notes](docs/PRIVACY.md) for the data-flow details.
 
-## Medical scope
+## Stack and acknowledgments
 
-LabSimplify is for education and appointment preparation, not medical advice. A value outside a printed range is not itself a diagnosis, and a value within range does not rule out a health problem. The app will show the laboratory's own ranges and preserve the original value and unit. It will ask users to confirm OCR output and will point them to a clinician for interpretation in context.
+Runtime dependencies and versions in this checkpoint:
 
-These product limits do not establish regulatory status. The [FDA's January 2026 Clinical Decision Support Software guidance](https://www.fda.gov/regulatory-information/search-fda-guidance-documents/clinical-decision-support-software) explains that intended function and claims matter, including for software intended for patients and caregivers.
+- React 19.3.1, TypeScript 5.9.3, and Vite 8.4.2 — React/Vite MIT; TypeScript Apache-2.0.
+- PDF.js (`pdfjs-dist` 6.5.438) — Apache-2.0.
+- Tesseract.js 7.0.0 and `tesseract.js-core` 7.0.0 — Apache-2.0; English LSTM data package 1.0.0 — MIT.
+- Three.js 0.187.0 and Recharts 3.11.3 — MIT; Lucide React 1.89.0 — ISC. Three.js powers the body map and optional 3D structure/concept views.
+- ReportLab 5.1.0 and Pillow 12.3.0 are used only by the optional script that generates the fictional report fixtures. They are not browser runtime dependencies.
 
-## Repository documents
+Medical guide wording is original paraphrase based on public MedlinePlus references for all eleven supported markers, listed in [Asset credits](docs/ASSET_CREDITS.md). The sample documents, marker diagrams, body map, and concept scenes are original project work. Optional PubChem and AlphaFold structures are fetched from their cited public sources only after a user opens that view; no patient report data or medical image is used.
 
-- [Product brief](docs/PRODUCT_SPEC.md)
-- [Implementation plan](docs/superpowers/plans/2026-12-11-labsimplify.md)
-- [Hackathon alignment](docs/HACKATHON_ALIGNMENT.md)
-- [Devpost submission draft](docs/DEVPOST_SUBMISSION.md)
-- [3-minute demo script](docs/DEMO_SCRIPT.md)
-- [Build log](docs/BUILD_LOG.md)
+**AI-assisted development disclosure:** OpenAI Codex was used to help plan and implement this project. The app does not call a hosted AI model or send report data to an AI service.
 
-## Planned technology
+More detail is in [Asset credits](docs/ASSET_CREDITS.md) and [Third-party notices](docs/THIRD_PARTY_NOTICES.md). Source code is MIT-licensed; see [LICENSE](LICENSE).
 
-- React, TypeScript, and Vite for a static single-page app.
-- Three.js for the interactive 3D body-system view.
-- Mozilla PDF.js for text extraction and rendering scanned PDF pages.
-- Tesseract.js for in-browser OCR of images and rendered PDF pages. Its project documents browser use and notes that it does not process PDFs directly; the plan therefore uses PDF.js to render pages first. See [Tesseract.js](https://github.com/naptha/tesseract.js).
-- Recharts for accessible, responsive charts.
-- Vitest and Testing Library for focused parsing and interaction checks once implementation begins.
+## STEM for Tomorrow 2026
 
-No paid API or hosted AI model is planned. Medical explanations will be written as a small, reviewed reference catalog with links to [MedlinePlus](https://medlineplus.gov/lab-tests/how-to-understand-your-lab-results/), not generated from a patient's health data.
+- **Primary track:** Biology & Healthcare.
+- **Secondary track fit:** Open Innovation.
+- **Category fit:** Social Impact.
+- **STEM demonstrated:** local document rendering and OCR, deterministic pattern parsing, report-specific range comparison, cautious time-series arithmetic, marker-specific biological process diagrams, and interactive 3D anatomical, molecular, protein, and concept visualizations.
 
-The 3D model is still to be selected. The plan is to use original geometry or model assets with verified redistribution terms and include per-asset attribution. Z-Anatomy is licensed CC BY-SA 4.0, while some referenced components have separate licenses; each mesh must be checked and non-commercial-only parts excluded. See [Z-Anatomy's asset license](https://github.com/Z-Anatomy/Models-of-human-anatomy/blob/master/License.txt) and [Three.js MIT license](https://github.com/mrdoob/three.js/blob/dev/LICENSE).
-
-## Acknowledgments
-
-The project direction was informed by the Agastya concept write-up supplied for this project. Planning and this initial documentation were prepared with OpenAI Codex assistance. When the working prototype is built, this section will be updated with the actual libraries, AI tools, datasets, and content sources used.
-
-## License
-
-Source code: MIT. See [LICENSE](LICENSE). Third-party model assets will keep their own license and attribution records.
+The prototype does not claim AR/VR, generative medical AI, a diagnosis model, or measured health outcomes. See [Hackathon alignment](docs/HACKATHON_ALIGNMENT.md), [the Devpost draft](docs/DEVPOST_SUBMISSION.md), and the dated [build log](docs/BUILD_LOG.md). Source-row evidence screenshots are committed; the hosted demo and 2–5 minute video still need to be prepared before submission.
